@@ -73,6 +73,32 @@ describe('createUser', () => {
   })
 })
 
+describe('createUser: armadilhas anti-bot', () => {
+  it.each([
+    [{ website: 'https://spam.example', form_elapsed_ms: 8000 }, 'honeypot preenchido'],
+    [{ website: '', form_elapsed_ms: 400 }, 'enviado em menos de 2 s'],
+  ])('%o → BAD_USER_INPUT e nenhum usuário criado (%s)', async (trap, _caso) => {
+    const email = `bot.${crypto.randomUUID().slice(0, 8)}@example.test`
+    const res = await new TestClient().gql(Q.createUser, {
+      input: { name: 'Bot', email, password: 'senha-segura-123', ...trap },
+    })
+    expect(res.status).toBe(400)
+    expect(res.body.errors![0]).toMatchObject({
+      message: 'Não foi possível concluir o cadastro. Tente novamente.',
+      extensions: { code: 'BAD_USER_INPUT' },
+    })
+    expect(await rows('SELECT id FROM users WHERE email = ?', [email])).toHaveLength(0)
+  })
+
+  it('honeypot vazio e tempo humano → cria normalmente', async () => {
+    const res = await new TestClient().gql(Q.createUser, {
+      input: { name: 'Pessoa', email: `humana.${Date.now()}@example.test`, password: 'senha-segura-123', website: '', form_elapsed_ms: 9000 },
+    })
+    expect(res.body.errors).toBeUndefined()
+    expect(res.body.data.createUser.id).toBeTruthy()
+  })
+})
+
 describe('login (seção 7.7)', () => {
   it('define os dois cookies HttpOnly com os atributos da seção 7.3 e devolve access_token + user', async () => {
     const client = new TestClient()

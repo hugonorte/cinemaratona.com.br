@@ -35,6 +35,7 @@ export const MESSAGES = {
   invalidRefresh: 'Invalid refresh token',
   rateLimited: 'Muitas tentativas. Tente novamente mais tarde.',
   emailTaken: 'E-mail já cadastrado.',
+  registerRejected: 'Não foi possível concluir o cadastro. Tente novamente.',
   userNotFound: 'Usuário não encontrado.',
   movieNotFound: 'Filme não encontrado no TMDB.',
   tmdbUnavailable: 'Não foi possível obter os dados do filme agora. Tente novamente.',

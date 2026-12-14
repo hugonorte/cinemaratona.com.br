@@ -585,10 +585,14 @@ export type RankedMovie = {
 
 export type RegisterInput = {
   email: Scalars['String']['input'];
+  /** Opcional. Milissegundos entre exibir o formulário e enviá-lo. */
+  form_elapsed_ms?: InputMaybe<Scalars['Int']['input']>;
   /** Opcional. Se omitido, usa o idioma da requisição (seção 8.1). */
   locale?: InputMaybe<Locale>;
   name: Scalars['String']['input'];
   password: Scalars['String']['input'];
+  /** Reservado: deve ficar vazio ou ser omitido. */
+  website?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type Review = {

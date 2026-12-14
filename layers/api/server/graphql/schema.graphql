@@ -441,6 +441,10 @@ input RegisterInput {
   password: String!
   "Opcional. Se omitido, usa o idioma da requisição (seção 8.1)."
   locale: Locale
+  "Reservado: deve ficar vazio ou ser omitido."
+  website: String
+  "Opcional. Milissegundos entre exibir o formulário e enviá-lo."
+  form_elapsed_ms: Int
 }
 
 input GeneralMovieInput {

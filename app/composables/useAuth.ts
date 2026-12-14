@@ -50,8 +50,17 @@ export function useAuth() {
     return { ok: true, user: user.value }
   }
 
-  /** Cria a conta e já entra (a API não faz login automático no createUser). */
-  async function register(input: { name: string, email: string, password: string }): Promise<AuthResult> {
+  /**
+   * Cria a conta e já entra (a API não faz login automático no createUser).
+   * `website` (honeypot) e `form_elapsed_ms` vão para a checagem anti-bot do servidor.
+   */
+  async function register(input: {
+    name: string
+    email: string
+    password: string
+    website?: string
+    form_elapsed_ms?: number
+  }): Promise<AuthResult> {
     const res = await gql<{ createUser: { id: string } }>(
       `mutation Register($input: RegisterInput!) { createUser(input: $input) { id } }`,
       { input },

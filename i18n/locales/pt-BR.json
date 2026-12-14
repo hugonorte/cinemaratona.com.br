@@ -43,6 +43,7 @@
     "chooseMode": "Entrar ou criar conta",
     "name": "Nome de cinéfilo",
     "namePlaceholder": "Ex.: Ana Beatriz",
+    "website": "Deixe este campo em branco",
     "passwordHint": "Mínimo de 8 caracteres.",
     "registerSubmit": "Criar conta gratuita",
     "registerTitle": "Crie sua conta no Cinemaratona",

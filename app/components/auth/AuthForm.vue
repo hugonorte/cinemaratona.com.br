@@ -18,15 +18,36 @@ const password = ref('')
 const pending = ref(false)
 const errorCode = ref<string | null>(null)
 
+// Anti-bot do cadastro: campo-armadilha escondido e o tempo desde que o formulário apareceu.
+const website = ref('')
+const registerShownAt = ref<number | null>(null)
+
 const isRegister = computed(() => mode.value === 'register')
 
-watch(mode, () => (errorCode.value = null))
+function startRegisterTimer() {
+  registerShownAt.value = isRegister.value ? performance.now() : null
+}
+
+// Conta a partir do client (não do SSR): no mount e ao trocar para a aba de cadastro.
+onMounted(startRegisterTimer)
+watch(mode, () => {
+  errorCode.value = null
+  startRegisterTimer()
+})
 
 async function submit() {
   pending.value = true
   errorCode.value = null
   const result = isRegister.value
-    ? await auth.register({ name: name.value, email: email.value, password: password.value })
+    ? await auth.register({
+        name: name.value,
+        email: email.value,
+        password: password.value,
+        website: website.value,
+        form_elapsed_ms: registerShownAt.value === null
+          ? undefined
+          : Math.round(performance.now() - registerShownAt.value),
+      })
     : await auth.login(email.value, password.value)
   pending.value = false
   if (!result.ok) {
@@ -74,6 +95,19 @@ async function submit() {
         required
         maxlength="255"
       />
+      <!-- Honeypot: fora da tela e fora do Tab/leitor de tela; pessoas não preenchem, bots sim. -->
+      <div v-if="isRegister" class="auth-form__trap" aria-hidden="true">
+        <label for="auth-website">{{ t('auth.website') }}</label>
+        <input
+          id="auth-website"
+          v-model="website"
+          type="text"
+          name="website"
+          tabindex="-1"
+          autocomplete="off"
+          data-cy="register-website"
+        >
+      </div>
       <FormField
         id="auth-email"
         v-model="email"
@@ -147,6 +181,15 @@ async function submit() {
 
   &__submit {
     margin-top: 8px;
+  }
+
+  // Fora da tela em vez de display:none, que alguns bots reconhecem e pulam.
+  &__trap {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
   }
 }
 </style>

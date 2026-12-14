@@ -2,7 +2,9 @@ import { z } from 'zod'
 import { clearAuthCookies, readAuthCookies, setAuthCookies } from '../../lib/auth-cookies.ts'
 import { fromGraphqlLocale } from '../../lib/locale.ts'
 import { assertPasswordPolicy, PasswordPolicyError } from '../../lib/password.ts'
-import { enforceRateLimit } from '../../lib/ratelimit.ts'
+import { detectBotTrap } from '../../lib/bot-trap.ts'
+import { getLogger } from '../../lib/log.ts'
+import { enforceRateLimit, hashIdentifier } from '../../lib/ratelimit.ts'
 import { login, revokeSession, rotateRefresh } from '../../services/auth.service.ts'
 import { createUser } from '../../services/user.service.ts'
 import { AppError, badInput, MESSAGES, unauthenticated } from '../errors.ts'
@@ -27,6 +29,12 @@ export const authResolvers: Resolvers = {
         throw error
       }
       await enforceRateLimit('createUserIp', ctx.ip)
+      // Depois do rate limit, para que tentativas de bot também consumam a cota do IP.
+      const trap = detectBotTrap(input)
+      if (trap) {
+        getLogger().warn('register_bot_trap', { reason: trap, ipHash: await hashIdentifier(ctx.ip) })
+        throw badInput(MESSAGES.registerRejected)
+      }
       // Não faz login automático (comportamento atual).
       return createUser({
         name: data.name,
