@@ -54,8 +54,9 @@ describe('app Nuxt compilado', () => {
   })
 
   it('SSR com i18n: /en-US/login e /es-ES/login', async () => {
-    expect(await $fetch<string>('/en-US/login')).toContain('<h1>Sign in</h1>')
-    expect(await $fetch<string>('/es-ES/login')).toContain('<h1>Iniciar sesión</h1>')
+    // O <h1> tem classe BEM e o atributo data-v do scoped: compara só o texto.
+    expect(await $fetch<string>('/en-US/login')).toMatch(/<h1[^>]*>Sign in<\/h1>/)
+    expect(await $fetch<string>('/es-ES/login')).toMatch(/<h1[^>]*>Iniciar sesión<\/h1>/)
   })
 
   it('nenhum arquivo público do build contém VITE_API_ACCESS_TOKEN ou VITE_API_KEY', () => {
