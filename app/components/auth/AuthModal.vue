@@ -1,10 +1,14 @@
 <script setup lang="ts">
 import type { AuthUser } from '~/composables/useAuth'
 
-/** Modal global de entrar/cadastrar. Após o login, aplica o idioma preferido do usuário. */
+/**
+ * Modal global de entrar/cadastrar. Após o sucesso vai para o perfil do usuário, exceto quando
+ * foi aberto por uma ação que exige login (`stayOnPage`). Aplica o idioma preferido do usuário.
+ */
 const { t, locale, setLocale } = useI18n()
-const { isOpen, mode, close } = useAuthModal()
+const { isOpen, mode, stayOnPage, close } = useAuthModal()
 const { userLocale } = useAuth()
+const localePath = useLocalePath()
 const switchLocalePath = useSwitchLocalePath()
 const toast = useToast()
 const watchlist = useWatchlist()
@@ -15,11 +19,13 @@ async function onSuccess(user: AuthUser) {
   void watchlist.ensureLoaded()
   // A preferência de idioma do usuário vence o idioma da URL (seção 8.1).
   const preferred = userLocale.value
-  if (preferred && preferred !== locale.value) {
-    const target = switchLocalePath(preferred)
-    await setLocale(preferred)
-    await navigateTo(target)
-  }
+  const changeLocale = Boolean(preferred && preferred !== locale.value)
+  // Calcula os destinos antes de trocar o idioma, com a rota atual ainda intacta.
+  const target = stayOnPage.value
+    ? (changeLocale ? switchLocalePath(preferred!) : null)
+    : localePath(`/perfil/${user.username}`, preferred ?? undefined)
+  if (changeLocale) await setLocale(preferred!)
+  if (target) await navigateTo(target)
 }
 </script>
 

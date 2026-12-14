@@ -17,6 +17,36 @@ describe('UI: sessão', () => {
     })
   })
 
+  it('login pelo botão "Entrar" do topo (modal) leva ao perfil', () => {
+    cy.seedUser({ name: 'Bruno Modal' }).then((user) => {
+      cy.visit('/dica-rapida')
+      cy.hydrated()
+      cy.get('[data-cy=header-login]').click()
+      cy.get('[role=dialog]').within(() => {
+        cy.get('[data-cy=login-email]').type(user.email)
+        cy.get('[data-cy=login-password]').type(user.password, { log: false })
+        cy.get('[data-cy=login-submit]').click()
+      })
+      cy.location('pathname').should('eq', `/perfil/${user.username}`)
+      cy.get('[data-cy=me-name]').should('contain', 'Bruno Modal')
+    })
+  })
+
+  it('login pedido por uma ação (marcar filme) continua na página do filme', () => {
+    cy.seedUser().then((user) => {
+      cy.visit('/movie/2001')
+      cy.hydrated()
+      cy.get('[data-cy=movie-watched]').click()
+      cy.get('[role=dialog]').within(() => {
+        cy.get('[data-cy=login-email]').type(user.email)
+        cy.get('[data-cy=login-password]').type(user.password, { log: false })
+        cy.get('[data-cy=login-submit]').click()
+      })
+      cy.get('[role=dialog]').should('not.exist')
+      cy.location('pathname').should('eq', '/movie/2001')
+    })
+  })
+
   it('senha errada mostra o erro traduzido pelo código', () => {
     cy.seedUser().then((user) => {
       cy.visit('/login')

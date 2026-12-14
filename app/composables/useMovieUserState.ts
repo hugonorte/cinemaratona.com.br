@@ -76,7 +76,7 @@ export function useMovieUserState(movie: Ref<Movie | null | undefined>) {
   function requireLogin(messageKey: string): boolean {
     if (user.value) return true
     toast.show(t(messageKey))
-    authModal.open('login')
+    authModal.open('login', { stayOnPage: true })
     return false
   }
 

@@ -23,7 +23,7 @@ export function useFavorites() {
   async function toggle(movie: Movie): Promise<void> {
     if (!user.value) {
       toast.show(t('toast.loginToFavorite'))
-      authModal.open('login')
+      authModal.open('login', { stayOnPage: true })
       return
     }
     const next = !isFavorite(movie.id)

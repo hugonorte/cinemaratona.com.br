@@ -29,7 +29,7 @@ async function toggle() {
   if (props.own || busy.value) return
   if (!user.value) {
     toast.show(t('toast.loginToLike'))
-    authModal.open('login')
+    authModal.open('login', { stayOnPage: true })
     return
   }
   const next = !liked.value

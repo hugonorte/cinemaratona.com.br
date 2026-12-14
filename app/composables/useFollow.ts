@@ -15,7 +15,7 @@ export function useFollow() {
   ): Promise<{ followed: boolean, followers: number } | null> {
     if (!user.value) {
       toast.show(t('toast.loginToFollow'))
-      authModal.open('login')
+      authModal.open('login', { stayOnPage: true })
       return null
     }
     const field = follow ? 'followUser' : 'unfollowUser'

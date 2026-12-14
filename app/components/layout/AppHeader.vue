@@ -57,7 +57,7 @@ const isHomeActive = (key: string) =>
       <div class="app-header__actions">
         <UserMenu v-if="user" />
         <template v-else>
-          <BaseButton variant="outline" @click="openAuth('login')">
+          <BaseButton variant="outline" data-cy="header-login" @click="openAuth('login')">
             {{ t('login.submit') }}
           </BaseButton>
           <BaseButton @click="openAuth('register')">

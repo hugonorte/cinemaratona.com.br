@@ -29,7 +29,7 @@ export function useWatchlist() {
   async function save(movie: Movie): Promise<void> {
     if (!user.value) {
       toast.show(t('toast.loginToSave'))
-      authModal.open('login')
+      authModal.open('login', { stayOnPage: true })
       return
     }
     if (isSaved(movie.id)) {
