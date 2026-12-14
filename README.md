@@ -78,9 +78,9 @@ Pontos centrais:
 
 ## Banco
 
-- Docker: **MariaDB 11.8** (hospedagem compartilhada da Hostinger usa MariaDB).
-- **Versão da Hostinger: ainda não confirmada.** O site não tem banco associado; ao criar o banco
-  (seção 12.2), rode `SELECT VERSION();`, registre aqui e ajuste a tag em `docker-compose.yml`.
+- Hostinger: **MariaDB 12.3.4** (`SELECT VERSION()` = `12.3.4-MariaDB-log`, em 2026-12-14).
+- Docker: **MariaDB 12.3**, a mesma versão (tag em `docker-compose.yml`). Se a Hostinger mudar de
+  versão, ajuste a tag e rode os testes de novo.
 
 ## Backup
 
@@ -99,4 +99,4 @@ Pacotes fora da lista da premissa 0.2.5 aprovados pelo desenvolvedor (o teste
 
 Veja o relatório de entrega (seção 14 da documentação). Em resumo: política de atualização dos
 dados de filmes, cadeia de fallback das traduções, renomear `VITE_API_*` para nomes sem o prefixo
-`VITE_`, envio do backup ao R2, versão do MariaDB da Hostinger e termos de uso do TMDB.
+`VITE_`, envio do backup ao R2 e termos de uso do TMDB.

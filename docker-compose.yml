@@ -5,7 +5,8 @@ name: cinemaratona
 
 services:
   mysql:
-    image: mariadb:11.8
+    # Mesma versão da Hostinger (SELECT VERSION() = 12.3.4-MariaDB em 2026-12-14).
+    image: mariadb:12.3
     command:
       - --character-set-server=utf8mb4
       - --collation-server=utf8mb4_unicode_ci
@@ -15,6 +16,8 @@ services:
       MARIADB_DATABASE: cinemaratona
       MARIADB_USER: cinemaratona
       MARIADB_PASSWORD: ${DEV_DB_PASSWORD:?defina DEV_DB_PASSWORD no .env}
+      # Atualiza um volume criado por versão anterior (ex.: 11.8) ao subir o container.
+      MARIADB_AUTO_UPGRADE: "1"
     ports:
       - "127.0.0.1:3307:3306"
     volumes:
