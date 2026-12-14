@@ -1,0 +1,152 @@
+<script setup lang="ts">
+import type { AuthMode } from '~/composables/useAuthModal'
+import type { AuthUser } from '~/composables/useAuth'
+
+/**
+ * Formulário de entrar/cadastrar, usado na página /login e no modal.
+ * Mantém os atributos data-cy que os testes E2E usam.
+ */
+const mode = defineModel<AuthMode>('mode', { default: 'login' })
+const emit = defineEmits<{ success: [user: AuthUser] }>()
+
+const { t } = useI18n()
+const auth = useAuth()
+
+const name = ref('')
+const email = ref('')
+const password = ref('')
+const pending = ref(false)
+const errorCode = ref<string | null>(null)
+
+const isRegister = computed(() => mode.value === 'register')
+
+watch(mode, () => (errorCode.value = null))
+
+async function submit() {
+  pending.value = true
+  errorCode.value = null
+  const result = isRegister.value
+    ? await auth.register({ name: name.value, email: email.value, password: password.value })
+    : await auth.login(email.value, password.value)
+  pending.value = false
+  if (!result.ok) {
+    errorCode.value = result.code
+    return
+  }
+  password.value = ''
+  emit('success', result.user)
+}
+</script>
+
+<template>
+  <div class="auth-form">
+    <div class="auth-form__tabs" role="tablist" :aria-label="t('auth.chooseMode')">
+      <button
+        type="button"
+        role="tab"
+        class="auth-form__tab"
+        :class="{ 'auth-form__tab--active': isRegister }"
+        :aria-selected="isRegister"
+        @click="mode = 'register'"
+      >
+        {{ t('auth.register') }}
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="auth-form__tab"
+        :class="{ 'auth-form__tab--active': !isRegister }"
+        :aria-selected="!isRegister"
+        @click="mode = 'login'"
+      >
+        {{ t('login.submit') }}
+      </button>
+    </div>
+
+    <form data-cy="login-form" @submit.prevent="submit">
+      <FormField
+        v-if="isRegister"
+        id="auth-name"
+        v-model="name"
+        :label="t('auth.name')"
+        :placeholder="t('auth.namePlaceholder')"
+        autocomplete="name"
+        required
+        maxlength="255"
+      />
+      <FormField
+        id="auth-email"
+        v-model="email"
+        :label="t('login.email')"
+        type="email"
+        placeholder="voce@email.com"
+        autocomplete="username"
+        inputmode="email"
+        data-cy="login-email"
+        required
+      />
+      <FormField
+        id="auth-password"
+        v-model="password"
+        :label="t('login.password')"
+        type="password"
+        placeholder="••••••••"
+        :autocomplete="isRegister ? 'new-password' : 'current-password'"
+        :hint="isRegister ? t('auth.passwordHint') : undefined"
+        data-cy="login-password"
+        required
+      />
+
+      <p v-if="errorCode" class="auth-form__error" data-cy="login-error" role="alert">
+        {{ t(`errors.${errorCode}`) }}
+      </p>
+
+      <BaseButton type="submit" block size="lg" :loading="pending" class="auth-form__submit" data-cy="login-submit">
+        {{ isRegister ? t('auth.registerSubmit') : t('login.submit') }}
+      </BaseButton>
+    </form>
+  </div>
+</template>
+
+<style lang="scss" scoped>
+.auth-form {
+  &__tabs {
+    display: flex;
+    gap: 8px;
+    margin: 18px 0 22px;
+    padding: 4px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  &__tab {
+    flex: 1;
+    min-height: 40px;
+    padding: 9px;
+    border-radius: $radius-sm;
+    color: $text-secondary;
+    font-size: 0.88rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+
+    &--active {
+      background: $red-primary;
+      color: $white;
+    }
+  }
+
+  &__error {
+    margin: 4px 0 12px;
+    padding: 10px 12px;
+    border: 1px solid rgba(229, 25, 35, 0.45);
+    border-radius: 8px;
+    background: rgba(229, 25, 35, 0.1);
+    color: #ffb3b7;
+    font-size: 0.85rem;
+  }
+
+  &__submit {
+    margin-top: 8px;
+  }
+}
+</style>

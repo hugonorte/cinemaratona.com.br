@@ -1,0 +1,53 @@
+@use '../abstracts' as *;
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--header-height);
+  background-color: $bg-primary;
+  color: $text-primary;
+  font-family: $font-body;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+
+  @include reduced-motion {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  line-height: 1.55;
+  background-color: $bg-primary;
+  background-image:
+    radial-gradient(ellipse 70% 420px at 50% 0%, rgba(166, 13, 21, 0.22), transparent 72%),
+    radial-gradient(ellipse 60% 340px at 85% 92%, rgba(229, 25, 35, 0.14), transparent 70%);
+
+  // Granulado cinematográfico sutil
+  &::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: $z-grain;
+    opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  // Trava a rolagem do fundo com modal ou menu aberto
+  &.is-scroll-locked {
+    overflow: hidden;
+  }
+}
+
+::selection {
+  background: rgba(229, 25, 35, 0.45);
+  color: $white;
+}
+
+:focus-visible {
+  outline: 2px solid $gold;
+  outline-offset: 2px;
+}

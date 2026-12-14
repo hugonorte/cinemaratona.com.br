@@ -1,0 +1,81 @@
+// Sessão pelo navegador: login, SSR autenticado, sessão mantida com access expirado, logout.
+describe('UI: sessão', () => {
+  beforeEach(() => {
+    cy.task('db:reset')
+    cy.clearCookies()
+  })
+
+  it('login pela página /login leva ao perfil (/perfil/{username}) com o nome do usuário', () => {
+    cy.seedUser({ name: 'Joana Teste' }).then((user) => {
+      cy.visit('/login')
+      cy.hydrated()
+      cy.get('[data-cy=login-email]').type(user.email)
+      cy.get('[data-cy=login-password]').type(user.password, { log: false })
+      cy.get('[data-cy=login-submit]').click()
+      cy.location('pathname').should('eq', `/perfil/${user.username}`)
+      cy.get('[data-cy=me-name]').should('contain', 'Joana Teste')
+    })
+  })
+
+  it('senha errada mostra o erro traduzido pelo código', () => {
+    cy.seedUser().then((user) => {
+      cy.visit('/login')
+      cy.hydrated()
+      cy.get('[data-cy=login-email]').type(user.email)
+      cy.get('[data-cy=login-password]').type('senha-errada-1')
+      cy.get('[data-cy=login-submit]').click()
+      cy.get('[data-cy=login-error]').should('contain', 'E-mail ou senha inválidos.')
+    })
+  })
+
+  it('o perfil chega do servidor já autenticado (HTML antes da hidratação) e com private, no-store', () => {
+    cy.seedUser({ name: 'Renata SSR' }).then((user) => {
+      cy.login(user.email, user.password)
+      cy.request(`/perfil/${user.username}`).then((res) => {
+        expect(res.status).to.eq(200)
+        expect(res.body).to.contain('Renata SSR')
+        expect(res.headers['cache-control']).to.include('private')
+        expect(res.headers['cache-control']).to.include('no-store')
+      })
+    })
+  })
+
+  it('/me sem sessão redireciona para /login', () => {
+    cy.visit('/me')
+    cy.location('pathname').should('eq', '/login')
+  })
+
+  it('/me com sessão redireciona para /perfil/{username}', () => {
+    cy.seedUser({ name: 'Atalho Me' }).then((user) => {
+      cy.login(user.email, user.password)
+      cy.visit('/me')
+      cy.location('pathname').should('eq', `/perfil/${user.username}`)
+    })
+  })
+
+  it('sessão mantida após recarregar com o access expirado', () => {
+    cy.seedUser({ name: 'Paula Refresh' }).then((user) => {
+      cy.login(user.email, user.password)
+      cy.visit(`/perfil/${user.username}`)
+      cy.get('[data-cy=me-name]').should('contain', 'Paula Refresh')
+      cy.wait((Cypress.expose('accessTtlSeconds') + 1) * 1000)
+      cy.reload()
+      cy.location('pathname').should('eq', `/perfil/${user.username}`)
+      cy.get('[data-cy=me-name]').should('contain', 'Paula Refresh')
+    })
+  })
+
+  it('logout encerra a sessão', () => {
+    cy.seedUser().then((user) => {
+      cy.login(user.email, user.password)
+      cy.visit(`/perfil/${user.username}`)
+      cy.hydrated()
+      cy.get('[data-cy=account-menu]').click()
+      cy.get('[data-cy=logout]').click()
+      cy.location('pathname').should('eq', '/login')
+      cy.getCookie('cr_rt').should('be.null')
+      cy.visit('/me')
+      cy.location('pathname').should('eq', '/login')
+    })
+  })
+})

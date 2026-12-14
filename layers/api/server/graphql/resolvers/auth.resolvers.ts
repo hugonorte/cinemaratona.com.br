@@ -1,0 +1,72 @@
+import { z } from 'zod'
+import { clearAuthCookies, readAuthCookies, setAuthCookies } from '../../lib/auth-cookies.ts'
+import { fromGraphqlLocale } from '../../lib/locale.ts'
+import { assertPasswordPolicy, PasswordPolicyError } from '../../lib/password.ts'
+import { enforceRateLimit } from '../../lib/ratelimit.ts'
+import { login, revokeSession, rotateRefresh } from '../../services/auth.service.ts'
+import { createUser } from '../../services/user.service.ts'
+import { AppError, badInput, MESSAGES, unauthenticated } from '../errors.ts'
+import type { Resolvers } from '../generated/resolvers-types.ts'
+import { parseInput } from '../validation.ts'
+
+const registerSchema = z.object({
+  name: z.string().trim().min(1, 'Informe o nome.').max(255, 'O nome deve ter no máximo 255 caracteres.'),
+  email: z.string().trim().toLowerCase().pipe(z.email('E-mail inválido.').max(255, 'E-mail longo demais.')),
+  password: z.string(),
+})
+
+export const authResolvers: Resolvers = {
+  Mutation: {
+    async createUser(_parent, { input }, ctx) {
+      const data = parseInput(registerSchema, input)
+      try {
+        assertPasswordPolicy(data.password)
+      }
+      catch (error) {
+        if (error instanceof PasswordPolicyError) throw badInput(error.message)
+        throw error
+      }
+      await enforceRateLimit('createUserIp', ctx.ip)
+      // Não faz login automático (comportamento atual).
+      return createUser({
+        name: data.name,
+        email: data.email,
+        password: data.password,
+        locale: input.locale ? fromGraphqlLocale(input.locale) : ctx.locale,
+      })
+    },
+
+    async login(_parent, { email, password }, ctx) {
+      const { user, pair } = await login({ email, password, ip: ctx.ip })
+      setAuthCookies(ctx.event, pair)
+      ctx.viewer = { id: user.id }
+      ctx.loaders.userById.prime(user.id, user)
+      return { access_token: pair.accessToken, user }
+    },
+
+    async refreshToken(_parent, args, ctx) {
+      const token = readAuthCookies(ctx.event).refresh ?? args.refresh_token ?? undefined
+      if (!token) throw unauthenticated(MESSAGES.refreshNotFound)
+      await enforceRateLimit('refreshIp', ctx.ip)
+      try {
+        const { userId, pair } = await rotateRefresh(token)
+        const user = await ctx.loaders.userById.load(userId)
+        if (!user) throw unauthenticated(MESSAGES.invalidRefresh)
+        setAuthCookies(ctx.event, pair)
+        ctx.viewer = { id: userId }
+        return { access_token: pair.accessToken, user }
+      }
+      catch (error) {
+        if (error instanceof AppError && error.code === 'UNAUTHENTICATED') clearAuthCookies(ctx.event)
+        throw error
+      }
+    },
+
+    async logout(_parent, _args, ctx) {
+      await revokeSession(readAuthCookies(ctx.event).refresh)
+      clearAuthCookies(ctx.event)
+      ctx.viewer = null
+      return true
+    },
+  },
+}

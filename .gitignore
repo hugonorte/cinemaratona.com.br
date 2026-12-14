@@ -1,0 +1,34 @@
+# Segredos: nunca versionar
+.env
+.env.*
+!.env.example
+
+# Nuxt / Nitro / build
+.output
+.nuxt
+.nitro
+.cache
+.data
+dist
+.wrangler
+
+# Dependências
+node_modules
+
+# Testes
+cypress/videos
+cypress/screenshots
+coverage
+
+# Backups do banco
+*.sql.gz
+backups/
+
+# Sistema / editor
+.DS_Store
+*.log
+
+# Configuração local do Claude Code (permissões e caminhos desta máquina)
+.claude/settings.json
+.claude/settings.local.json
+.claude/*.lock

@@ -1,0 +1,457 @@
+type Query {
+  "Usuário autenticado. Requer autenticação."
+  me: User
+
+  """
+  Detalhes de um filme pelo ID do TMDB (clique no card), no idioma da requisição (seção 8.1).
+  Aplica a regra de negócio central: MySQL primeiro; se não existir, busca no TMDB e salva os três idiomas.
+  """
+  movie(id: ID!): Movie!
+
+  "true se o filme está na lista de assistidos de user_id e é visível para quem pergunta."
+  checkUserWatchedMovie(user_id: ID!, movie_id: ID!): Boolean
+
+  "true se o filme está na lista 'quero assistir' de user_id e é visível para quem pergunta."
+  checkUserAddedMovieToList(user_id: ID!, movie_id: ID!): Boolean
+
+  watchedMoviesByUser(user_id: ID!): WatchedMoviesPayload!
+  getAllMoviesToBeWatched(user_id: ID!): MoviesToBeWatchedPayload!
+  TotalEvaluatedMoviesByUser(user_id: ID!): TotalEvaluatedMoviesByUserPayload
+
+  "Perfil público pelo username (URL /perfil/{username}). null se não existir. Não exige autenticação."
+  userByUsername(username: String!): User
+
+  "true se o filme está nos favoritos de user_id e é visível para quem pergunta."
+  checkUserFavoritedMovie(user_id: ID!, movie_id: ID!): Boolean
+
+  """
+  Histórico de interações de user_id (feed do perfil), do mais recente para o mais antigo.
+  Paginação: offset (padrão 0) e limit (padrão 5, máximo 50).
+  """
+  userActivity(user_id: ID!, offset: Int, limit: Int): ActivityPage!
+
+  """
+  Filmes assistidos (WATCHED) ou da lista "quero assistir" (TO_WATCH) de user_id, do mais
+  recente para o mais antigo, visíveis para quem pergunta. Paginação como userActivity.
+  """
+  userMovieList(user_id: ID!, list: UserMovieList!, offset: Int, limit: Int): MoviePage!
+
+  "Todas as avaliações de user_id (com ou sem texto), da mais recente para a mais antiga. Paginação como userActivity."
+  ratedMoviesByUser(user_id: ID!, offset: Int, limit: Int): ReviewPage!
+
+  """
+  Busca usuários para seguir, por nome ou @username (de 2 a 60 caracteres; ignora maiúsculas e
+  acentos), sem o próprio usuário. Requer autenticação. Paginação como userActivity.
+  """
+  searchUsers(query: String!, offset: Int, limit: Int): UserPage!
+
+  "Quem user_id segue (amigos), por nome. Público. Paginação como userActivity."
+  followingByUser(user_id: ID!, offset: Int, limit: Int): UserPage!
+
+  "Filmes favoritos de user_id, do mais recente para o mais antigo. Paginação como userActivity."
+  favoriteMoviesByUser(user_id: ID!, offset: Int, limit: Int): MoviePage!
+
+  "Reviews com texto escritas por user_id, da mais recente para a mais antiga. Paginação como userActivity."
+  reviewsByUser(user_id: ID!, offset: Int, limit: Int): ReviewPage!
+
+  "Ranking pessoal de user_id (até 100 filmes), na ordem escolhida por ele. Público."
+  movieRankingByUser(user_id: ID!): [RankedMovie!]!
+
+  """
+  Busca filmes por título no TMDB, no idioma da requisição (20 por página). Não grava nada:
+  o filme só entra no banco quando o usuário age sobre ele. query: de 2 a 100 caracteres.
+  """
+  searchMovies(query: String!, page: Int): MovieSearchPage!
+
+  """
+  Lista da home, como o frontend antigo: POPULAR ("Filmes que estão em alta", /movie/popular)
+  ou TOP_RATED ("Filmes Preferidos dos Usuários", /movie/top_rated), região BR, no idioma da
+  requisição. Guardada no MySQL e renovada do TMDB a cada TMDB_LISTS_TTL_SECONDS.
+  """
+  homeMovies(list: HomeMovieList!): [MovieSummary!]!
+
+  "Gêneros de filme no idioma da requisição, por nome."
+  movieGenres: [Genre!]!
+
+  """
+  Dica rápida: filmes do gênero disponíveis no streaming (assinatura, Brasil) com nota a partir
+  de 8 e ao menos 250 votos no TMDB, da maior nota para a menor (20 por página). provider_id
+  precisa ser um dos streamings da Dica rápida. Não grava nada.
+  """
+  quickTip(genre_id: ID!, provider_id: ID!, page: Int): MovieSearchPage!
+
+  "Nota e review do usuário autenticado para o filme (null se não avaliou ou sem sessão)."
+  myReview(movie_id: ID!): Review
+}
+
+type Mutation {
+  createUser(input: RegisterInput!): User!
+  "Define os cookies de sessão. O access_token também volta no corpo para clientes que não usam cookie."
+  login(email: String!, password: String!): AuthPayload!
+  "Renova a sessão a partir do cookie de refresh. O argumento serve a clientes que não usam cookie."
+  refreshToken(refresh_token: String): AuthPayload!
+  "Revoga a sessão atual e apaga os cookies. Sempre retorna true."
+  logout: Boolean!
+
+  "Altera a preferência global de idioma do usuário autenticado."
+  updateMyLocale(locale: Locale!): User!
+
+  createReview(input: CreateReviewInput!): Review!
+  markMovieAsWatched(input: GeneralMovieInput!): UserMoviePayload!
+  markMovieAsMovieToBeWatched(input: GeneralMovieInput!): UserMoviePayload!
+
+  "Adiciona o filme aos favoritos do usuário autenticado (idempotente)."
+  markMovieAsFavorite(input: GeneralMovieInput!): UserMoviePayload!
+  "Remove o filme dos favoritos do usuário autenticado (idempotente)."
+  unmarkMovieAsFavorite(input: GeneralMovieInput!): UserMoviePayload!
+  "Adiciona o filme no fim do ranking do usuário autenticado (idempotente; máximo 100). Retorna o ranking."
+  addMovieToRanking(input: GeneralMovieInput!): [RankedMovie!]!
+  "Remove o filme do ranking e renumera as posições (idempotente). Retorna o ranking."
+  removeMovieFromRanking(input: GeneralMovieInput!): [RankedMovie!]!
+  """
+  Nova ordem completa do ranking (IDs do TMDB, do 1º ao último). Precisa ter exatamente os
+  filmes do ranking atual. Retorna o ranking.
+  """
+  reorderMovieRanking(movie_ids: [ID!]!): [RankedMovie!]!
+
+  "Desmarca o filme como assistido (idempotente). O histórico não muda."
+  unmarkMovieAsWatched(input: GeneralMovieInput!): UserMoviePayload!
+  "Remove o filme da lista 'quero assistir' (idempotente). O histórico não muda."
+  unmarkMovieAsMovieToBeWatched(input: GeneralMovieInput!): UserMoviePayload!
+
+  """
+  O usuário autenticado passa a seguir user_id (na hora, sem pedido): para ele, user_id vira
+  "amigo"; para user_id, ele vira "seguidor". Idempotente. Retorna o usuário seguido.
+  """
+  followUser(user_id: ID!): User!
+  "Deixa de seguir user_id (idempotente). Retorna o usuário."
+  unfollowUser(user_id: ID!): User!
+
+  """
+  Curte a review (idempotente; não vale para a própria review). A primeira curtida entra no
+  feed de quem curtiu e no de quem escreveu. Retorna a review.
+  """
+  likeReview(review_id: ID!): Review!
+  "Desfaz a curtida (idempotente). O feed não muda. Retorna a review."
+  unlikeReview(review_id: ID!): Review!
+}
+
+type User {
+  id: ID!
+  name: String!
+  "Identificador público e único do perfil: [a-z0-9-], até 30 caracteres."
+  username: String!
+  "Visível somente para o próprio usuário; para os demais, retorna null."
+  email: String
+  "Preferência global de idioma. Visível somente para o próprio usuário; para os demais, retorna null."
+  locale: Locale
+  created_at: String!
+  updated_at: String!
+  "Quantas pessoas este usuário segue (amigos)."
+  following_count: Int!
+  "Quantos seguidores este usuário tem."
+  followers_count: Int!
+  "true se quem pergunta segue este usuário (false para anônimos e para o próprio usuário)."
+  followed_by_viewer: Boolean!
+  "Quem este usuário segue. Visível somente para o próprio usuário."
+  friends: [User!]!
+  friendRequestsSent: [Friendship!]!
+  friendRequestsReceived: [Friendship!]!
+  recommendations: [FriendRecommendation!]!
+}
+
+type Movie {
+  "ID do TMDB."
+  id: ID!
+  "ID do TMDB (mesmo valor de id, mantido por compatibilidade)."
+  movie_id_from_api: ID!
+  "Idioma dos textos retornados (título, sinopse, tagline, gêneros, pôster)."
+  locale: Locale!
+  "true se o título ou a sinopse vieram de outro idioma por falta de tradução (seção 8.4)."
+  translation_fallback: Boolean!
+  title: String!
+  original_title: String
+  "Sinopse."
+  overview: String
+  tagline: String
+  "Data no formato AAAA-MM-DD."
+  release_date: String
+  "Duração em minutos."
+  runtime: Int
+  vote_average: Float
+  vote_count: Int
+  original_language: String
+  genres: [Genre!]!
+  "Códigos de país (ISO 3166-1), ex.: US, BR."
+  origin_country: [String!]!
+  "Caminho relativo do pôster do idioma no TMDB (ex.: /abc.jpg). Mesmo valor de poster_path."
+  poster: String
+  "Caminho relativo do pôster do idioma no TMDB (nome usado pela API do TMDB)."
+  poster_path: String
+  "Caminho relativo da imagem de fundo no TMDB."
+  backdrop_path: String
+  """
+  Direção e elenco (até 30 pessoas, na ordem dos créditos). null se o TMDB estiver indisponível
+  para um filme gravado antes de os créditos serem guardados.
+  """
+  credits: MovieCredits
+  """
+  Onde assistir no Brasil, por assinatura (streaming). Renovado do TMDB a cada
+  TMDB_PROVIDERS_TTL_SECONDS. null se nunca foi possível buscar (TMDB indisponível).
+  """
+  streaming_br: MovieStreaming
+  "Quando o filme foi gravado no MySQL."
+  created_at: String
+  updated_at: String
+}
+
+type MovieStreaming {
+  "Página do TMDB (dados da JustWatch) com os links para cada serviço."
+  link: String
+  "Serviços em ordem de destaque do TMDB; lista vazia se o filme não está em nenhum."
+  providers: [StreamingProvider!]!
+}
+
+type StreamingProvider {
+  "ID do serviço no TMDB (ex.: 8 = Netflix)."
+  id: ID!
+  name: String!
+  "Caminho relativo do logo no TMDB."
+  logo_path: String
+}
+
+type MovieCredits {
+  directors: [CrewMember!]!
+  cast: [CastMember!]!
+}
+
+type CrewMember {
+  "ID da pessoa no TMDB."
+  id: ID!
+  name: String!
+}
+
+type CastMember {
+  "ID da pessoa no TMDB."
+  id: ID!
+  name: String!
+  "Personagem (no idioma original dos créditos do TMDB)."
+  character: String
+  "Caminho relativo da foto no TMDB (ex.: /abc.jpg)."
+  profile_path: String
+}
+
+type Genre {
+  id: ID!
+  "Nome no idioma da requisição."
+  name: String!
+}
+
+"Idiomas suportados. Valores de enum GraphQL não aceitam hífen; o mapeamento para os códigos é fixo."
+enum Locale {
+  "pt-BR (padrão)"
+  PT_BR
+  "en-US"
+  EN_US
+  "es-ES"
+  ES_ES
+}
+
+type AuthPayload {
+  access_token: String!
+  user: User!
+}
+
+type Review {
+  id: ID!
+  "ID do TMDB."
+  movie_id: ID!
+  "O filme avaliado, no idioma da requisição."
+  movie: Movie!
+  review: String
+  "Inteiro de 1 a 10."
+  rating: Int
+  user_id: ID
+  created_at: String!
+  updated_at: String!
+  "Quantas curtidas a review tem."
+  likes_count: Int!
+  "true se quem pergunta curtiu a review (false para anônimos)."
+  liked_by_viewer: Boolean!
+}
+
+"Tipo de interação registrada no histórico do usuário."
+enum ActivityType {
+  "Marcou um filme como favorito."
+  FAVORITE
+  "Marcou um filme como assistido."
+  WATCHED
+  "Adicionou um filme à lista 'quero assistir'."
+  TO_WATCH
+  "Escreveu (ou alterou) uma review com texto."
+  REVIEW
+  "Deu (ou alterou) uma nota, sem texto."
+  RATING
+  "Passou a seguir outro usuário."
+  FOLLOW
+  "Adicionou um filme ao ranking pessoal."
+  RANKING
+  "Curtiu a review de outro usuário (target_user = autor da review)."
+  REVIEW_LIKE
+  "Recebeu uma curtida numa review (target_user = quem curtiu)."
+  REVIEW_LIKED
+}
+
+type Activity {
+  id: ID!
+  type: ActivityType!
+  created_at: String!
+  "Filme da interação (null em FOLLOW)."
+  movie: Movie
+  "Usuário seguido (só em FOLLOW)."
+  target_user: User
+  "Nota dada (só em REVIEW e RATING), de 1 a 10."
+  rating: Int
+}
+
+type ActivityPage {
+  items: [Activity!]!
+  has_more: Boolean!
+}
+
+type MoviePage {
+  total: Int!
+  movies: [Movie!]!
+  has_more: Boolean!
+}
+
+"Listas de filmes do usuário que podem ser paginadas por userMovieList."
+enum UserMovieList {
+  WATCHED
+  TO_WATCH
+}
+
+type UserPage {
+  total: Int!
+  items: [User!]!
+  has_more: Boolean!
+}
+
+type ReviewPage {
+  total: Int!
+  items: [Review!]!
+  has_more: Boolean!
+}
+
+type RankedMovie {
+  "Posição no ranking, de 1 a 100."
+  position: Int!
+  "Nota (1–10) que o dono do ranking deu ao filme, se deu (e é pública)."
+  rating: Int
+  movie: Movie!
+}
+
+enum HomeMovieList {
+  POPULAR
+  TOP_RATED
+}
+
+"Filme de uma lista do TMDB (dados da própria lista, sem gravar o filme)."
+type MovieSummary {
+  "ID do TMDB."
+  id: ID!
+  title: String!
+  original_title: String
+  overview: String
+  "Data no formato AAAA-MM-DD."
+  release_date: String
+  poster_path: String
+  "Nota média no TMDB (0–10)."
+  vote_average: Float
+  "Gêneros no idioma da requisição."
+  genres: [Genre!]!
+}
+
+type MovieSearchPage {
+  page: Int!
+  total_pages: Int!
+  results: [MovieSearchResult!]!
+}
+
+"Resultado de busca (direto do TMDB, no idioma da requisição)."
+type MovieSearchResult {
+  "ID do TMDB."
+  id: ID!
+  title: String!
+  original_title: String
+  "Data no formato AAAA-MM-DD."
+  release_date: String
+  poster_path: String
+  "Nota média no TMDB (0–10)."
+  vote_average: Float
+}
+
+type UserMoviePayload {
+  "ID do TMDB."
+  movie_id: ID!
+  user_id: ID!
+}
+
+type WatchedMoviesPayload {
+  total: Int!
+  movies: [Movie!]!
+}
+
+type MoviesToBeWatchedPayload {
+  total: Int!
+  movies: [Movie!]!
+}
+
+type TotalEvaluatedMoviesByUserPayload {
+  total: Int!
+  user_id: ID!
+}
+
+type Friendship {
+  id: ID!
+  user_id: ID!
+  friend_id: ID!
+  status: String!
+  created_at: String!
+  updated_at: String!
+  user: User!
+  friend: User!
+}
+
+type FriendRecommendation {
+  id: ID!
+  user_id: ID!
+  recommended_user_id: ID!
+  reason: String!
+  score: Int!
+  created_at: String!
+  updated_at: String!
+  user: User!
+  recommendedUser: User!
+}
+
+input RegisterInput {
+  name: String!
+  email: String!
+  password: String!
+  "Opcional. Se omitido, usa o idioma da requisição (seção 8.1)."
+  locale: Locale
+}
+
+input GeneralMovieInput {
+  "ID do TMDB."
+  movie_id_from_api: ID!
+}
+
+input CreateReviewInput {
+  "ID do TMDB."
+  movie_id_from_api: ID!
+  "Inteiro de 1 a 10."
+  rating: Int!
+  review: String
+}

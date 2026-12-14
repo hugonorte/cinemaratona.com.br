@@ -1,0 +1,94 @@
+// Design tokens do Cinemaratona (fonte: design/cinemaratona-antigravity.html).
+// Os mesmos valores são publicados como CSS custom properties em main.scss.
+
+// Cores: fundo
+$bg-primary: #070608;
+$bg-secondary: #0d0b0f;
+$bg-card: #121015;
+$bg-card-hover: #18141c;
+$bg-elevated: #131017;
+$bg-menu: #141118;
+$bg-poster: #17141d;
+
+// Cores: bordas
+$border-subtle: rgba(255, 255, 255, 0.08);
+$border-strong: rgba(255, 255, 255, 0.12);
+$border-hover: rgba(229, 25, 35, 0.55);
+
+// Cores: marca
+$red-primary: #e51923;
+$red-bright: #ff2b36;
+$red-neon: #ff4750;
+$red-dark: #a60d15;
+$red-ribbon: #b8121a;
+$red-ribbon-dark: #8f0b12;
+$red-glow: rgba(229, 25, 35, 0.38);
+
+$gold: #ffcc00;
+$gold-soft: rgba(255, 204, 0, 0.16);
+
+$teal-neon: #38e0b8;
+
+// Cores de marcas externas (botões de compartilhar)
+$whatsapp-green: #107a3f; // contraste 5,4:1 com texto branco
+
+// Cores: faixas da nota média (verde ≥ 9, azul ≥ 7, amarelo ≥ 5, vermelho < 5)
+$score-colors: (
+  excellent: #2fd67b,
+  good: #3d9bff,
+  average: $gold,
+  poor: $red-bright,
+);
+
+// Cores: texto
+$text-primary: #f7f6f9;
+$text-secondary: #b4b0bc;
+$text-muted: #7e7987;
+$white: #ffffff;
+$ink: #0b090c;
+
+// Tipografia
+$font-display: 'Bebas Neue', Impact, sans-serif;
+$font-heading: 'Montserrat', sans-serif;
+$font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+// Layout
+$container-max: 1200px;
+$container-gutter: 16px;
+$container-gutter-md: 24px;
+$header-height: 64px;
+$header-height-md: 76px;
+
+// Raios
+$radius-sm: 6px;
+$radius-md: 12px;
+$radius-lg: 16px;
+$radius-pill: 999px;
+
+// Movimento
+$ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+$transition: 0.28s $ease-out;
+
+// Camadas
+$z-drawer: 95;
+$z-header: 100;
+$z-menu: 120;
+$z-modal: 300;
+$z-toast: 400;
+$z-grain: 999;
+
+// Breakpoints (mobile first: valores mínimos)
+$breakpoints: (
+  sm: 640px,
+  md: 920px,
+  lg: 1080px,
+  xl: 1280px,
+);
+
+// Gradientes e sombras recorrentes
+$gradient-accent: linear-gradient(90deg, $red-primary, $gold);
+$gradient-accent-vertical: linear-gradient(180deg, $red-primary, $gold);
+$gradient-button: linear-gradient(135deg, $red-primary 0%, #c4121b 100%);
+$gradient-button-hover: linear-gradient(135deg, $red-bright 0%, $red-primary 100%);
+$shadow-card-hover: 0 14px 36px rgba(0, 0, 0, 0.65), 0 0 22px rgba(229, 25, 35, 0.18);
+$shadow-menu: 0 12px 32px rgba(0, 0, 0, 0.7);

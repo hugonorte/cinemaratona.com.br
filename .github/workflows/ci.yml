@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: node --version | grep '^v24\.'
+
+      - name: .env de CI (valores aleatórios, nunca reais)
+        run: |
+          r() { node -e 'console.log(require("crypto").randomBytes(32).toString("base64url"))'; }
+          DBPW=$(r); SRH=$(r)
+          cat > .env <<EOF
+          DEV_DB_ROOT_PASSWORD=$(r)
+          DEV_DB_PASSWORD=$DBPW
+          SRH_TOKEN=$SRH
+          APP_ORIGIN=http://localhost:3000
+          DATABASE_URL=mysql://cinemaratona:$DBPW@127.0.0.1:3307/cinemaratona
+          TEST_DATABASE_URL=mysql://cinemaratona:$DBPW@127.0.0.1:3307/cinemaratona_test
+          E2E_DATABASE_URL=mysql://cinemaratona:$DBPW@127.0.0.1:3307/cinemaratona_e2e
+          REDIS_REST_URL=http://127.0.0.1:8079
+          REDIS_REST_TOKEN=$SRH
+          JWT_ACCESS_SECRETS=ci:$(r)
+          JWT_REFRESH_SECRETS=ci:$(r)
+          JWT_ISSUER=http://localhost:3000
+          JWT_AUDIENCE=cinemaratona
+          VITE_API_ACCESS_TOKEN=ci-token-$(r)
+          VITE_API_KEY=ci-key-$(r)
+          TMDB_BASE_URL=http://127.0.0.1:4010
+          EOF
+          sed -i 's/^ *//' .env
+
+      - run: docker compose up -d --wait mysql redis && docker compose up -d redis-rest tmdb-mock
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm codegen && git diff --exit-code layers/api/server/graphql/generated
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build:cf
+      - run: pnpm build
+      - run: pnpm test:e2e --skip-build
+
+  portability:
+    # App inteiro no workerd (wrangler dev) com Hyperdrive → MySQL do Docker; specs de API.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: .env de CI
+        run: |
+          r() { node -e 'console.log(require("crypto").randomBytes(32).toString("base64url"))'; }
+          DBPW=$(r); SRH=$(r)
+          printf '%s\n' \
+            "DEV_DB_ROOT_PASSWORD=$(r)" "DEV_DB_PASSWORD=$DBPW" "SRH_TOKEN=$SRH" \
+            "E2E_DATABASE_URL=mysql://cinemaratona:$DBPW@127.0.0.1:3307/cinemaratona_e2e" \
+            "REDIS_REST_URL=http://127.0.0.1:8079" "REDIS_REST_TOKEN=$SRH" \
+            "JWT_ACCESS_SECRETS=ci:$(r)" "JWT_REFRESH_SECRETS=ci:$(r)" "JWT_AUDIENCE=cinemaratona" > .env
+      - run: docker compose up -d --wait mysql redis && docker compose up -d redis-rest tmdb-mock
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test:e2e:cf

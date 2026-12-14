@@ -1,0 +1,1 @@
+ALTER TABLE `movies` ADD `credits_json` mediumtext CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;

@@ -1,0 +1,36 @@
+@use '../abstracts' as *;
+
+.container {
+  width: 100%;
+  max-width: $container-max;
+  margin: 0 auto;
+  padding: 0 $container-gutter;
+
+  @include mq(md) {
+    padding: 0 $container-gutter-md;
+  }
+}
+
+.visually-hidden {
+  @include visually-hidden;
+}
+
+// Entrada suave ao rolar (diretiva v-reveal)
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 0.65s ease,
+    transform 0.65s $ease-out;
+
+  &.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @include reduced-motion {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

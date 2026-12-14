@@ -1,0 +1,50 @@
+import { Ratelimit } from '@upstash/ratelimit'
+import { rateLimited } from '../graphql/errors.ts'
+import { getEnv } from './env.ts'
+import { getRedis, rkey } from './redis.ts'
+
+type Window = `${number} ${'s' | 'm' | 'h'}`
+
+/** Limites da seção 7.9 (janela deslizante). */
+export const LIMITS = {
+  loginEmail: { tokens: 5, window: '15 m' },
+  loginIp: { tokens: 20, window: '15 m' },
+  createUserIp: { tokens: 5, window: '1 h' },
+  refreshIp: { tokens: 30, window: '5 m' },
+  tmdbFetchIp: { tokens: 60, window: '10 m' },
+  /** Busca de filmes (campo de busca com espera entre teclas no frontend). */
+  tmdbSearchIp: { tokens: 120, window: '10 m' },
+} as const satisfies Record<string, { tokens: number, window: Window }>
+
+export type LimitName = keyof typeof LIMITS
+
+const limiters = new Map<string, Ratelimit>()
+
+function limiter(name: LimitName): Ratelimit {
+  const cacheKey = `${getEnv().REDIS_PREFIX}|${name}`
+  let rl = limiters.get(cacheKey)
+  if (!rl) {
+    const { tokens, window } = LIMITS[name]
+    rl = new Ratelimit({
+      redis: getRedis(),
+      limiter: Ratelimit.slidingWindow(tokens, window),
+      prefix: rkey('rl', name),
+      ephemeralCache: false,
+      analytics: false,
+    })
+    limiters.set(cacheKey, rl)
+  }
+  return rl
+}
+
+/** Consome uma unidade do limite; lança RATE_LIMITED (HTTP 429) se excedido. */
+export async function enforceRateLimit(name: LimitName, identifier: string): Promise<void> {
+  const { success } = await limiter(name).limit(identifier)
+  if (!success) throw rateLimited()
+}
+
+/** Identificador opaco (SHA-256) para não guardar e-mails em texto no Redis. */
+export async function hashIdentifier(value: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value))
+  return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('')
+}

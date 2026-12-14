@@ -1,0 +1,23 @@
+// Fase 2 (Cloudflare Workers) e job de portabilidade. Gere o build com `pnpm build:cf`.
+// Nenhum segredo aqui: em desenvolvimento, a conexão local do Hyperdrive vem da variável
+// CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE; em produção, o `id` real do
+// Hyperdrive e as variáveis/segredos são configurados no painel ou com `wrangler secret`.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cinemaratona",
+  "main": ".output/server/index.mjs",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".output/public",
+    "binding": "ASSETS"
+  },
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      // Substitua pelo ID do Hyperdrive criado na Fase 2.
+      "id": "00000000000000000000000000000000"
+    }
+  ],
+  "observability": { "enabled": true }
+}

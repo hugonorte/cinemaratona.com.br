@@ -1,0 +1,336 @@
+{
+  "meta": {
+    "tagline": "Live stories. Share emotions.",
+    "description": "The social network for movie lovers. Discover films, save lists, rate movies and connect with other film fans on Cinemaratona."
+  },
+  "a11y": {
+    "home": "Cinemaratona — home page",
+    "close": "Close",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "skipToContent": "Skip to content",
+    "goToSlide": "Show testimonial {n}"
+  },
+  "nav": {
+    "main": "Main navigation",
+    "language": "Language",
+    "home": "Home",
+    "features": "Features",
+    "trending": "Trending",
+    "topRated": "Users' favorites",
+    "community": "Community",
+    "accountMenu": "Account menu",
+    "profile": "My profile",
+    "myFavorites": "My favorites",
+    "quickTip": "Quick tip"
+  },
+  "languages": {
+    "pt-BR": "Português",
+    "en-US": "English",
+    "es-ES": "Español"
+  },
+  "common": {
+    "viewAll": "View all"
+  },
+  "login": {
+    "title": "Sign in",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in"
+  },
+  "auth": {
+    "register": "Sign up",
+    "chooseMode": "Sign in or create an account",
+    "name": "Your name",
+    "namePlaceholder": "e.g. Ana Beatriz",
+    "passwordHint": "At least 8 characters.",
+    "registerSubmit": "Create free account",
+    "registerTitle": "Create your Cinemaratona account",
+    "loginTitle": "Welcome back!"
+  },
+  "me": {
+    "title": "My account",
+    "logout": "Sign out",
+    "stats": {
+      "watched": "Watched",
+      "toWatch": "To watch",
+      "evaluated": "Rated",
+      "friends": "Friends"
+    }
+  },
+  "profile": {
+    "follow": "Follow",
+    "following": "Following",
+    "followers": "{n} follower | {n} followers",
+    "loadMore": "Load more",
+    "notFound": "Profile not found",
+    "openMovie": "View details of {title}",
+    "position": "Rank {n}",
+    "ratingLabel": "Rated {n} out of 10",
+    "views": {
+      "label": "Profile sections",
+      "feed": "Feed",
+      "favoritos": "Favorites",
+      "reviews": "Reviews",
+      "ranking": "Ranking",
+      "assistidos": "Watched",
+      "quero-ver": "To watch",
+      "avaliados": "Rated",
+      "amigos": "Friends"
+    },
+    "activity": {
+      "favorite": "Marked {movie} as a favorite",
+      "watched": "Marked {movie} as watched",
+      "toWatch": "Added {movie} to the watchlist",
+      "review": "Wrote a review of {movie}",
+      "rating": "Rated {movie} {rating}",
+      "follow": "Added {user} as a friend",
+      "ranking": "Added {movie} to the ranking",
+      "reviewLike": "Liked {user}'s review of {movie}",
+      "reviewLiked": "Got a like from {user} on the review of {movie}"
+    },
+    "empty": {
+      "feedOwn": "Your history shows up here: favorite, rate and follow other movie lovers.",
+      "feed": "No activity to show yet.",
+      "favoritesOwn": "You don't have favorite movies yet. Use the Favorite button in a movie's details.",
+      "favorites": "No favorite movies yet.",
+      "reviewsOwn": "You haven't written any reviews yet.",
+      "reviews": "No reviews yet.",
+      "rankingOwn": "You haven't built your ranking yet. Add movies and order them from 1st to 100th.",
+      "ranking": "This movie lover hasn't built a ranking yet.",
+      "watchedOwn": "You haven't marked any movie as watched yet.",
+      "watched": "No watched movies to show.",
+      "toWatchOwn": "Your watchlist is empty. Use \"Add to list\" on a movie page.",
+      "toWatch": "No movies on the watchlist.",
+      "ratedOwn": "You haven't rated any movie yet.",
+      "rated": "No rated movies to show.",
+      "friendsOwn": "You don't follow anyone yet. Visit other movie lovers' profiles and click Follow.",
+      "friends": "This movie lover doesn't follow anyone yet."
+    },
+    "ranking": {
+      "cta": "Add Movies",
+      "count": "{n}/{max} movies",
+      "full": "Your ranking already has 100 movies. Remove one to add another.",
+      "dragHint": "Click and drag a movie to change its position",
+      "moveUp": "Move {title} up one position",
+      "moveDown": "Move {title} down one position",
+      "remove": "Remove {title} from the ranking",
+      "moved": "{title} is now in position {n}.",
+      "added": "\"{title}\" entered the ranking at position {n}!",
+      "removed": "\"{title}\" left your ranking.",
+      "search": {
+        "title": "Add movies to the ranking",
+        "label": "Search movie",
+        "placeholder": "Type the movie title",
+        "hint": "Type at least 2 letters to search.",
+        "loading": "Searching…",
+        "noResults": "No movies found for \"{query}\".",
+        "add": "Add to ranking",
+        "added": "In ranking"
+      },
+      "share": {
+        "label": "Share my ranking on WhatsApp",
+        "message": "Check out my top {n} movies on Cinemaratona: {link}"
+      }
+    },
+    "lists": {
+      "noStreaming": "Not streaming in Brazil"
+    }
+  },
+  "home": {
+    "hero": {
+      "titleLine1": "Live stories.",
+      "titleLine2": "Share emotions.",
+      "subtitle": "The social network for movie lovers. Discover films, connect with other film fans and turn your passion into unforgettable experiences.",
+      "explore": "Explore movies",
+      "socialProof": "Join thousands of film fans",
+      "photoAlt": "Couple watching a movie in a theater with red seats"
+    },
+    "features": {
+      "title": "Everything a film fan needs",
+      "tips": {
+        "title": "Get movie recommendations",
+        "description": "Find personalized suggestions and discover new favorites."
+      },
+      "lists": {
+        "title": "Save movie lists",
+        "description": "Create and organize lists of what you have watched and what you want to watch."
+      },
+      "ratings": {
+        "title": "Rate movies",
+        "description": "Rate the movies you have watched and share your opinion with the community."
+      },
+      "community": {
+        "title": "Build a profile and connect",
+        "description": "Follow friends, interact with other film fans and join the discussions."
+      }
+    },
+    "trending": "Trending movies",
+    "topRated": "Users' Favorite Movies",
+    "testimonials": {
+      "title": "What our users say",
+      "navigate": "Browse testimonials",
+      "items": [
+        {
+          "name": "Juliana Martins",
+          "quote": "I finally found a place to share my passion for movies! The tips are amazing and I've already discovered films that became favorites."
+        },
+        {
+          "name": "Rafael Costa",
+          "quote": "I love organizing my lists and rating movies. The community is active and there are always great discussions about what we watch."
+        },
+        {
+          "name": "Camila Ferreira",
+          "quote": "Beautiful interface, easy to use and full of useful features for movie lovers like me. Highly recommended!"
+        },
+        {
+          "name": "Lucas Andrade",
+          "quote": "Planning themed movie marathons with my friends is so much more fun now. Cinemaratona became my Friday must-visit!"
+        },
+        {
+          "name": "Beatriz Oliveira",
+          "quote": "I love following the week's releases and saving everything to my watchlist. I never miss an important premiere anymore."
+        }
+      ]
+    }
+  },
+  "movie": {
+    "posterAlt": "Poster for {title}",
+    "tmdbScore": "TMDB score {value}",
+    "releaseOn": "Releases on {date}",
+    "saveA11y": "Save {title} to your watchlist",
+    "savedA11y": "{title} is already in your watchlist",
+    "emptySection": "We couldn't load the movies right now. Please try again shortly.",
+    "starsLabel": "{n} out of {max} stars",
+    "rateN": "Rate {n} out of {max}"
+  },
+  "moviePage": {
+    "notFound": "Movie not found",
+    "details": "Movie details",
+    "average": "Average rating",
+    "rateCta": "How would you rate this movie?",
+    "yourRating": "Your rating: {n}/10 · edit",
+    "noOverview": "No overview yet.",
+    "notInformed": "Not available",
+    "cast": "Cast",
+    "castEmpty": "Cast not available right now.",
+    "info": {
+      "country": "Country",
+      "originalTitle": "Original title",
+      "director": "Director",
+      "genres": "Genre",
+      "overview": "Overview",
+      "releaseDate": "Release date"
+    },
+    "actions": {
+      "markWatched": "Mark as watched",
+      "watched": "Watched",
+      "markFavorite": "Mark as favorite",
+      "favorited": "Favorite",
+      "addToList": "Add to list",
+      "listed": "In your list"
+    },
+    "review": {
+      "title": "Rate this movie",
+      "ratingLabel": "Your rating (1 to 10)",
+      "ratingRequired": "Choose a rating from 1 to 10.",
+      "textLabel": "Your review (optional)",
+      "textPlaceholder": "What did you think of the movie?",
+      "submit": "Save rating"
+    },
+    "streaming": {
+      "title": "Available on",
+      "none": "Not on any subscription streaming service in Brazil right now.",
+      "unavailable": "Couldn't check streaming services right now.",
+      "source": "Streaming in Brazil · data by JustWatch"
+    }
+  },
+  "toast": {
+    "loginToSave": "Sign in to save movies to your watchlist.",
+    "loginToRate": "Sign in to rate movies.",
+    "alreadySaved": "\"{title}\" is already in your watchlist.",
+    "saved": "\"{title}\" saved to your watchlist!",
+    "rated": "You rated \"{title}\" {n}!",
+    "welcome": "Welcome to Cinemaratona, {name}!",
+    "comingSoon": "Coming soon to Cinemaratona.",
+    "loginToFollow": "Sign in to follow other movie lovers.",
+    "loginToFavorite": "Sign in to mark movies as favorites.",
+    "followed": "You are now following {name}!",
+    "unfollowed": "You unfollowed {name}.",
+    "favorited": "\"{title}\" is in your favorites!",
+    "unfavorited": "\"{title}\" was removed from your favorites.",
+    "loginToWatch": "Sign in to mark movies as watched.",
+    "watched": "\"{title}\" marked as watched!",
+    "unwatched": "\"{title}\" is no longer marked as watched.",
+    "removedFromList": "\"{title}\" was removed from your list.",
+    "loginToLike": "Sign in to like reviews."
+  },
+  "footer": {
+    "tagline": "The social network made by and for movie lovers.",
+    "socials": "Social media",
+    "navigation": "Navigation",
+    "account": "Account",
+    "support": "Support",
+    "help": "Help center",
+    "contact": "Contact us",
+    "terms": "Terms of use",
+    "privacy": "Privacy policy",
+    "copyright": "© {year} Cinemaratona. All rights reserved.",
+    "tmdb": "This product uses the TMDB API but is not endorsed or certified by TMDB."
+  },
+  "errors": {
+    "UNAUTHENTICATED": "Invalid email or password.",
+    "RATE_LIMITED": "Too many attempts. Please try again later.",
+    "BAD_USER_INPUT": "Please check the information provided.",
+    "CONFLICT": "This email is already registered.",
+    "NOT_FOUND": "We couldn't find what you were looking for.",
+    "FORBIDDEN": "You don't have permission to do that.",
+    "TMDB_UNAVAILABLE": "We couldn't get the movie data right now. Please try again.",
+    "INTERNAL_SERVER_ERROR": "Something went wrong. Please try again."
+  },
+  "friends": {
+    "search": {
+      "label": "Search users",
+      "loading": "Searching…",
+      "noResults": "No users found for \"{query}\"."
+    }
+  },
+  "invite": {
+    "cta": "Invite a friend",
+    "title": "Invite a friend",
+    "intro": "Bring a friend to Cinemaratona: WhatsApp opens with the message ready and you choose who to send it to.",
+    "preview": "Invitation message",
+    "whatsapp": "Invite via WhatsApp",
+    "message": "{name} is inviting you to join Cinemaratona. Click the link {link} and discover movie tips to watch today"
+  },
+  "search": {
+    "open": "Open movie search",
+    "close": "Close search",
+    "label": "Search Movie",
+    "loading": "Searching…",
+    "noResults": "No movies found for \"{query}\"."
+  },
+  "quickTip": {
+    "title": "Quick tip",
+    "subtitle": "Pick a genre and a streaming service and get highly rated movies to watch now.",
+    "steps": {
+      "label": "Quick tip steps",
+      "genre": "Genre",
+      "streaming": "Streaming",
+      "results": "Movies"
+    },
+    "genreQuestion": "What kind of movie do you want to watch?",
+    "streamingQuestion": "Which streaming service do you want to use?",
+    "chosenGenre": "Chosen genre:",
+    "changeGenre": "Change genre",
+    "resultsTitle": "{genre} · {streaming}",
+    "rule": "Movies rated 8 or higher on TMDB, from highest to lowest.",
+    "noResults": "We couldn't find {genre} movies rated 8 or higher on {streaming} right now. How about another combination?",
+    "restart": "New search"
+  },
+  "reviewLike": {
+    "like": "Like review ({n} like) | Like review ({n} likes)",
+    "unlike": "Unlike review ({n} like) | Unlike review ({n} likes)",
+    "count": "{n} like | {n} likes"
+  }
+}

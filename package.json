@@ -1,0 +1,65 @@
+{
+  "name": "cinemaratona",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0 <25"
+  },
+  "packageManager": "pnpm@10.33.0",
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt build",
+    "build:cf": "NITRO_PRESET=cloudflare_module nuxt build",
+    "preview": "node --env-file-if-exists=.env .output/server/index.mjs",
+    "postinstall": "nuxt prepare",
+    "codegen": "graphql-codegen --config codegen.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node --env-file-if-exists=.env scripts/db-migrate.ts",
+    "db:seed": "node --env-file-if-exists=.env scripts/seed-dev.ts",
+    "tmdb:genres": "node --env-file-if-exists=.env scripts/sync-tmdb-genres.ts",
+    "test": "vitest run",
+    "test:unit": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "test:e2e": "node --env-file-if-exists=.env scripts/run-e2e.ts",
+    "test:e2e:open": "node --env-file-if-exists=.env scripts/run-e2e.ts --open",
+    "test:e2e:cf": "node --env-file-if-exists=.env scripts/run-e2e.ts --cf",
+    "test:all": "pnpm typecheck && pnpm test && pnpm test:e2e",
+    "typecheck": "nuxt typecheck"
+  },
+  "dependencies": {
+    "@escape.tech/graphql-armor": "3.2.1",
+    "@nuxtjs/i18n": "10.8.0",
+    "@upstash/ratelimit": "2.2.4",
+    "@upstash/redis": "1.41.1",
+    "bcryptjs": "3.0.3",
+    "dataloader": "2.2.3",
+    "drizzle-orm": "0.45.4",
+    "graphql": "16.15.0",
+    "graphql-yoga": "5.24.6",
+    "jose": "6.3.1",
+    "mysql2": "3.26.6",
+    "nuxt": "4.7.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@graphql-codegen/cli": "8.0.0",
+    "@graphql-codegen/typescript": "7.0.1",
+    "@graphql-codegen/typescript-resolvers": "7.0.1",
+    "@nuxt/test-utils": "4.5.0",
+    "cypress": "16.5.1",
+    "drizzle-kit": "0.31.11",
+    "sass": "1.109.0",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2",
+    "vue-tsc": "3.4.1",
+    "wrangler": "4.173.1"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "cypress",
+      "esbuild",
+      "workerd",
+      "@parcel/watcher"
+    ]
+  }
+}
