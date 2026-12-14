@@ -43,6 +43,13 @@ jobs:
 
       - run: docker compose up -d --wait mysql redis && docker compose up -d redis-rest tmdb-mock
       - run: pnpm install --frozen-lockfile
+      # O binário do Cypress fica fora do node_modules; com o store do pnpm em cache o
+      # postinstall não roda de novo, então instala explicitamente (idempotente).
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/Cypress
+          key: cypress-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - run: pnpm exec cypress install
       - run: pnpm codegen && git diff --exit-code layers/api/server/graphql/generated
       - run: pnpm typecheck
       - run: pnpm test
@@ -72,4 +79,9 @@ jobs:
             "JWT_ACCESS_SECRETS=ci:$(r)" "JWT_REFRESH_SECRETS=ci:$(r)" "JWT_AUDIENCE=cinemaratona" > .env
       - run: docker compose up -d --wait mysql redis && docker compose up -d redis-rest tmdb-mock
       - run: pnpm install --frozen-lockfile
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/Cypress
+          key: cypress-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - run: pnpm exec cypress install
       - run: pnpm test:e2e:cf
