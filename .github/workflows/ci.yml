@@ -85,3 +85,23 @@ jobs:
           key: cypress-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
       - run: pnpm exec cypress install
       - run: pnpm test:e2e:cf
+
+  promote:
+    # CD: só código da main que passou em test e portability chega à branch production,
+    # que é a branch observada pelo deploy automático da Hostinger.
+    needs: [test, portability]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    concurrency:
+      group: promote-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # Sem --force: production só avança (fast-forward). Um run antigo que termine depois de
+      # um mais novo falha em vez de voltar o site para uma versão anterior.
+      - run: git push origin "${GITHUB_SHA}:refs/heads/production"
