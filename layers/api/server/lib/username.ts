@@ -25,6 +25,24 @@ export function slugifyUsername(name: string): string {
   return slug || USERNAME_FALLBACK
 }
 
+/** Mínimo de caracteres do nome (sem espaços nas pontas) e do username gerado, no cadastro. */
+export const NAME_MIN = 3
+export const USERNAME_MIN = 3
+
+export type RegisterNameIssue = 'nameTooShort' | 'usernameTooShort'
+
+/**
+ * Regra do cadastro (usada pelo resolver e pelo formulário): nome com ao menos NAME_MIN
+ * caracteres e username gerado com ao menos USERNAME_MIN ("Zé!" → "ze" é recusado).
+ * Nome sem letras latinas cai no USERNAME_FALLBACK e passa.
+ */
+export function registerNameIssue(name: string): RegisterNameIssue | null {
+  const trimmed = name.trim()
+  if ([...trimmed].length < NAME_MIN) return 'nameTooShort'
+  if (slugifyUsername(trimmed).length < USERNAME_MIN) return 'usernameTooShort'
+  return null
+}
+
 /** Primeiro candidato livre: base, base-2, base-3... (`taken` são os usernames já usados). */
 export function nextFreeUsername(base: string, taken: ReadonlySet<string>): string {
   if (!taken.has(base)) return base

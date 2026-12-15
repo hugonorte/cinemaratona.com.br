@@ -35,6 +35,8 @@ export const MESSAGES = {
   invalidRefresh: 'Invalid refresh token',
   rateLimited: 'Muitas tentativas. Tente novamente mais tarde.',
   emailTaken: 'E-mail já cadastrado.',
+  nameTooShort: 'O nome deve ter ao menos 3 caracteres.',
+  usernameTooShort: 'O nome precisa ter ao menos 3 letras ou números para gerar o nome de usuário.',
   registerRejected: 'Não foi possível concluir o cadastro. Tente novamente.',
   userNotFound: 'Usuário não encontrado.',
   movieNotFound: 'Filme não encontrado no TMDB.',

@@ -17,6 +17,26 @@ describe('UI: sessão', () => {
     })
   })
 
+  it('cadastro bloqueia no navegador nome ou username com menos de 3 caracteres', () => {
+    cy.intercept('POST', '/api/graphql', (req) => {
+      if (String(req.body?.query).includes('createUser')) throw new Error('createUser não deveria ser chamado')
+    })
+    cy.visit('/login?cadastro')
+    cy.hydrated()
+    cy.get('[data-cy=register-name]').type('Al')
+    cy.get('[data-cy=login-email]').type('curto@example.test')
+    cy.get('[data-cy=login-password]').type('senha-segura-123', { log: false })
+    cy.get('[data-cy=login-submit]').click()
+    cy.get('[data-cy=login-error]').should('contain', 'O nome deve ter ao menos 3 caracteres.')
+    cy.get('[data-cy=register-name]').should('have.attr', 'aria-invalid', 'true')
+
+    cy.get('[data-cy=register-name]').clear().type('Zé!')
+    cy.get('[data-cy=login-error]').should('not.exist')
+    cy.get('[data-cy=login-submit]').click()
+    cy.get('[data-cy=login-error]').should('contain', 'ao menos 3 letras ou números')
+    cy.location('pathname').should('eq', '/login')
+  })
+
   it('login pelo botão "Entrar" do topo (modal) leva ao perfil', () => {
     cy.seedUser({ name: 'Bruno Modal' }).then((user) => {
       cy.visit('/dica-rapida')

@@ -44,6 +44,8 @@
     "name": "Your name",
     "namePlaceholder": "e.g. Ana Beatriz",
     "website": "Leave this field blank",
+    "nameTooShort": "Your name must have at least 3 characters.",
+    "usernameTooShort": "Your name needs at least 3 letters or numbers to create your username.",
     "passwordHint": "At least 8 characters.",
     "registerSubmit": "Create free account",
     "registerTitle": "Create your Cinemaratona account",

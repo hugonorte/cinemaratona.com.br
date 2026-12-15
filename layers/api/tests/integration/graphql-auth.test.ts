@@ -62,14 +62,36 @@ describe('createUser', () => {
 
   it.each([
     [{ name: '   ', email: 'x@example.test', password: 'senha-segura-123' }, 'nome vazio'],
-    [{ name: 'X', email: 'nao-e-email', password: 'senha-segura-123' }, 'e-mail inválido'],
-    [{ name: 'X', email: 'x2@example.test', password: 'curta' }, 'senha curta'],
-    [{ name: 'X', email: 'x3@example.test', password: 'a'.repeat(73) }, 'senha > 72 bytes'],
+    [{ name: 'Xavier', email: 'nao-e-email', password: 'senha-segura-123' }, 'e-mail inválido'],
+    [{ name: 'Xavier', email: 'x2@example.test', password: 'curta' }, 'senha curta'],
+    [{ name: 'Xavier', email: 'x3@example.test', password: 'a'.repeat(73) }, 'senha > 72 bytes'],
     [{ name: 'n'.repeat(256), email: 'x4@example.test', password: 'senha-segura-123' }, 'nome longo'],
+    [{ name: '  Al  ', email: 'x5@example.test', password: 'senha-segura-123' }, 'nome com 2 caracteres'],
+    [{ name: 'Zé!', email: 'x6@example.test', password: 'senha-segura-123' }, 'username gerado com 2 caracteres'],
   ])('validação → BAD_USER_INPUT (%#: %s)', async (input) => {
     const res = await new TestClient().gql(Q.createUser, { input })
     expect(res.status).toBe(400)
     expect(res.body.errors![0]!.extensions).toMatchObject({ code: 'BAD_USER_INPUT' })
+  })
+})
+
+describe('createUser: tamanho mínimo de nome e username', () => {
+  it.each([
+    ['  Al  ', 'O nome deve ter ao menos 3 caracteres.'],
+    ['Zé!', 'O nome precisa ter ao menos 3 letras ou números para gerar o nome de usuário.'],
+  ])('nome %j → mensagem específica', async (name, message) => {
+    const res = await new TestClient().gql(Q.createUser, {
+      input: { name, email: `curto.${crypto.randomUUID().slice(0, 8)}@example.test`, password: 'senha-segura-123' },
+    })
+    expect(res.body.errors![0]).toMatchObject({ message, extensions: { code: 'BAD_USER_INPUT' } })
+  })
+
+  it('nome com 3 caracteres gera username de 3 e cria', async () => {
+    const res = await new TestClient().gql(`mutation($input: RegisterInput!) { createUser(input: $input) { username } }`, {
+      input: { name: 'Ana', email: `ana3.${Date.now()}@example.test`, password: 'senha-segura-123' },
+    })
+    expect(res.body.errors).toBeUndefined()
+    expect(res.body.data.createUser.username).toMatch(/^ana(-\d+)?$/)
   })
 })
 
@@ -291,7 +313,7 @@ describe('rate limit de createUser', () => {
   it('6ª criação por IP em uma hora → RATE_LIMITED', async () => {
     const client = new TestClient(undefined, '192.0.2.200')
     for (let i = 0; i < 5; i++) await registerUser(client)
-    const res = await client.gql(Q.createUser, { input: { name: 'X', email: `rl.${Date.now()}@example.test`, password: 'senha-segura-123' } })
+    const res = await client.gql(Q.createUser, { input: { name: 'Xavier', email: `rl.${Date.now()}@example.test`, password: 'senha-segura-123' } })
     expect(res.status).toBe(429)
     expect(res.body.errors![0]!.extensions).toMatchObject({ code: 'RATE_LIMITED' })
   })

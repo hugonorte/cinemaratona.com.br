@@ -5,6 +5,7 @@ import { assertPasswordPolicy, PasswordPolicyError } from '../../lib/password.ts
 import { detectBotTrap } from '../../lib/bot-trap.ts'
 import { getLogger } from '../../lib/log.ts'
 import { enforceRateLimit, hashIdentifier } from '../../lib/ratelimit.ts'
+import { registerNameIssue } from '../../lib/username.ts'
 import { login, revokeSession, rotateRefresh } from '../../services/auth.service.ts'
 import { createUser } from '../../services/user.service.ts'
 import { AppError, badInput, MESSAGES, unauthenticated } from '../errors.ts'
@@ -12,7 +13,15 @@ import type { Resolvers } from '../generated/resolvers-types.ts'
 import { parseInput } from '../validation.ts'
 
 const registerSchema = z.object({
-  name: z.string().trim().min(1, 'Informe o nome.').max(255, 'O nome deve ter no máximo 255 caracteres.'),
+  name: z
+    .string()
+    .trim()
+    .min(1, 'Informe o nome.')
+    .max(255, 'O nome deve ter no máximo 255 caracteres.')
+    .superRefine((name, ctx) => {
+      const issue = registerNameIssue(name)
+      if (issue) ctx.addIssue({ code: 'custom', message: MESSAGES[issue] })
+    }),
   email: z.string().trim().toLowerCase().pipe(z.email('E-mail inválido.').max(255, 'E-mail longo demais.')),
   password: z.string(),
 })

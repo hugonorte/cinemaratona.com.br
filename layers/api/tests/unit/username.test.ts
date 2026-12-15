@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isValidUsername, nextFreeUsername, slugifyUsername, USERNAME_MAX } from '../../server/lib/username.ts'
+import { isValidUsername, nextFreeUsername, registerNameIssue, slugifyUsername, USERNAME_MAX } from '../../server/lib/username.ts'
 
 describe('slugifyUsername', () => {
   it.each([
@@ -31,4 +31,21 @@ describe('nextFreeUsername', () => {
 describe('isValidUsername', () => {
   it.each(['ana', 'ana-2', 'a', '0193'])('%s é válido', v => expect(isValidUsername(v)).toBe(true))
   it.each(['Ana', '-ana', 'ana-', 'com espaço', 'a'.repeat(31), ''])('%s é inválido', v => expect(isValidUsername(v)).toBe(false))
+})
+
+describe('registerNameIssue (cadastro: mínimo de 3)', () => {
+  it.each([
+    ['', 'nameTooShort'],
+    ['Al', 'nameTooShort'],
+    ['  Al   ', 'nameTooShort'],
+    ['Zé!', 'usernameTooShort'],
+    ['Ab.', 'usernameTooShort'],
+    ['A.B', null],
+    ['Ana', null],
+    ['A B', null],
+    ['Zé Lu', null],
+    ['李小明', null],
+  ])('%j → %s', (name, expected) => {
+    expect(registerNameIssue(name)).toBe(expected)
+  })
 })

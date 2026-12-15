@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { AuthMode } from '~/composables/useAuthModal'
 import type { AuthUser } from '~/composables/useAuth'
+import { registerNameIssue } from '../../../layers/api/server/lib/username'
+import type { RegisterNameIssue } from '../../../layers/api/server/lib/username'
 
 /**
  * Formulário de entrar/cadastrar, usado na página /login e no modal.
@@ -17,6 +19,8 @@ const email = ref('')
 const password = ref('')
 const pending = ref(false)
 const errorCode = ref<string | null>(null)
+// Mesma regra do servidor: nome e username gerado com ao menos 3 caracteres.
+const nameIssue = ref<RegisterNameIssue | null>(null)
 
 // Anti-bot do cadastro: campo-armadilha escondido e o tempo desde que o formulário apareceu.
 const website = ref('')
@@ -32,12 +36,16 @@ function startRegisterTimer() {
 onMounted(startRegisterTimer)
 watch(mode, () => {
   errorCode.value = null
+  nameIssue.value = null
   startRegisterTimer()
 })
+watch(name, () => (nameIssue.value = null))
 
 async function submit() {
-  pending.value = true
   errorCode.value = null
+  nameIssue.value = isRegister.value ? registerNameIssue(name.value) : null
+  if (nameIssue.value) return
+  pending.value = true
   const result = isRegister.value
     ? await auth.register({
         name: name.value,
@@ -94,6 +102,8 @@ async function submit() {
         autocomplete="name"
         required
         maxlength="255"
+        :aria-invalid="nameIssue ? 'true' : undefined"
+        data-cy="register-name"
       />
       <!-- Honeypot: fora da tela e fora do Tab/leitor de tela; pessoas não preenchem, bots sim. -->
       <div v-if="isRegister" class="auth-form__trap" aria-hidden="true">
@@ -131,8 +141,8 @@ async function submit() {
         required
       />
 
-      <p v-if="errorCode" class="auth-form__error" data-cy="login-error" role="alert">
-        {{ t(`errors.${errorCode}`) }}
+      <p v-if="nameIssue || errorCode" class="auth-form__error" data-cy="login-error" role="alert">
+        {{ nameIssue ? t(`auth.${nameIssue}`) : t(`errors.${errorCode}`) }}
       </p>
 
       <BaseButton type="submit" block size="lg" :loading="pending" class="auth-form__submit" data-cy="login-submit">

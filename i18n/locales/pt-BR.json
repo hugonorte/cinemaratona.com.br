@@ -44,6 +44,8 @@
     "name": "Nome de cinéfilo",
     "namePlaceholder": "Ex.: Ana Beatriz",
     "website": "Deixe este campo em branco",
+    "nameTooShort": "O nome deve ter ao menos 3 caracteres.",
+    "usernameTooShort": "O nome precisa ter ao menos 3 letras ou números para gerar o seu nome de usuário.",
     "passwordHint": "Mínimo de 8 caracteres.",
     "registerSubmit": "Criar conta gratuita",
     "registerTitle": "Crie sua conta no Cinemaratona",
