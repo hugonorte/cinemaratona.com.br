@@ -103,7 +103,7 @@
       "ranking": "Este cinéfilo ainda não montou o ranking.",
       "watchedOwn": "Você ainda não marcou nenhum filme como assistido.",
       "watched": "Nenhum filme assistido para mostrar.",
-      "toWatchOwn": "Sua lista \"quero ver\" está vazia. Use \"Adicionar à lista\" na página de um filme.",
+      "toWatchOwn": "Sua lista \"quero ver\" está vazia. Use \"Quero assistir\" na página de um filme.",
       "toWatch": "Nenhum filme na lista \"quero ver\".",
       "ratedOwn": "Você ainda não deu nota a nenhum filme.",
       "rated": "Nenhum filme avaliado para mostrar.",
@@ -217,6 +217,7 @@
     "notInformed": "Não informado",
     "cast": "Elenco",
     "castEmpty": "Elenco não disponível no momento.",
+    "related": "Filmes relacionados",
     "info": {
       "country": "País",
       "originalTitle": "Título original",
@@ -230,7 +231,7 @@
       "watched": "Assistido",
       "markFavorite": "Marcar como favorito",
       "favorited": "Favorito",
-      "addToList": "Adicionar à lista",
+      "addToList": "Quero assistir",
       "listed": "Na sua lista"
     },
     "review": {

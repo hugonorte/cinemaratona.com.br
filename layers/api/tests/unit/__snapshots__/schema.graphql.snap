@@ -98,6 +98,13 @@ type Query {
   quickTip(genre_id: ID!, provider_id: ID!, page: Int): MovieSearchPage!
 
   """
+  Até 4 filmes relacionados a movie_id (ID do TMDB), no idioma da requisição, preenchidos nesta
+  ordem: do ator principal, do diretor, do segundo ator principal e do mesmo gênero. Sem o próprio
+  filme e sem repetir. Lista vazia se o filme ainda não estiver gravado.
+  """
+  relatedMovies(movie_id: ID!): [MovieSearchResult!]!
+
+  """
   Nota e review do usuário autenticado para o filme (null se não avaliou ou sem sessão).
   """
   myReview(movie_id: ID!): Review

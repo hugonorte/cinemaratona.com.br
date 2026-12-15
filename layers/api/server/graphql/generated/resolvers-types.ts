@@ -426,6 +426,12 @@ export type Query = {
   quickTip: MovieSearchPage;
   /** Todas as avaliações de user_id (com ou sem texto), da mais recente para a mais antiga. Paginação como userActivity. */
   ratedMoviesByUser: ReviewPage;
+  /**
+   * Até 4 filmes relacionados a movie_id (ID do TMDB), no idioma da requisição, preenchidos nesta
+   * ordem: do ator principal, do diretor, do segundo ator principal e do mesmo gênero. Sem o próprio
+   * filme e sem repetir. Lista vazia se o filme ainda não estiver gravado.
+   */
+  relatedMovies: Array<MovieSearchResult>;
   /** Reviews com texto escritas por user_id, da mais recente para a mais antiga. Paginação como userActivity. */
   reviewsByUser: ReviewPage;
   /**
@@ -527,6 +533,11 @@ export type QueryRatedMoviesByUserArgs = {
   limit?: InputMaybe<Scalars['Int']['input']>;
   offset?: InputMaybe<Scalars['Int']['input']>;
   user_id: Scalars['ID']['input'];
+};
+
+
+export type QueryRelatedMoviesArgs = {
+  movie_id: Scalars['ID']['input'];
 };
 
 
@@ -1008,6 +1019,7 @@ export type QueryResolvers<ContextType = GraphQLContext, ParentType extends Reso
   myReview?: Resolver<Maybe<ResolversTypes['Review']>, ParentType, ContextType, RequireFields<QueryMyReviewArgs, 'movie_id'>>;
   quickTip?: Resolver<ResolversTypes['MovieSearchPage'], ParentType, ContextType, RequireFields<QueryQuickTipArgs, 'genre_id' | 'provider_id'>>;
   ratedMoviesByUser?: Resolver<ResolversTypes['ReviewPage'], ParentType, ContextType, RequireFields<QueryRatedMoviesByUserArgs, 'user_id'>>;
+  relatedMovies?: Resolver<Array<ResolversTypes['MovieSearchResult']>, ParentType, ContextType, RequireFields<QueryRelatedMoviesArgs, 'movie_id'>>;
   reviewsByUser?: Resolver<ResolversTypes['ReviewPage'], ParentType, ContextType, RequireFields<QueryReviewsByUserArgs, 'user_id'>>;
   searchMovies?: Resolver<ResolversTypes['MovieSearchPage'], ParentType, ContextType, RequireFields<QuerySearchMoviesArgs, 'query'>>;
   searchUsers?: Resolver<ResolversTypes['UserPage'], ParentType, ContextType, RequireFields<QuerySearchUsersArgs, 'query'>>;

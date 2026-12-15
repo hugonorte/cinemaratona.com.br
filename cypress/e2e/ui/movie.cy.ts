@@ -19,9 +19,26 @@ describe('UI: página do filme', () => {
     cy.get('[data-cy=movie-overview]').should('have.text', 'Sinopse 2001')
     cy.get('[data-cy=movie-releaseDate]').should('have.text', '01/01/2020')
     cy.get('[data-cy=movie-cast] li').should('have.length', 3).first().should('contain', 'Ator Um 2001').and('contain', 'Protagonista')
+    cy.get('[data-cy=movie-listed]').should('contain', 'Quero assistir')
+    // Sem nenhum relacionado no TMDB (mock), a seção não aparece.
+    cy.get('#movie-related-title').should('not.exist')
 
     cy.get('[data-cy=movie-watched]').click()
     cy.get('[role=dialog]').should('be.visible')
+  })
+
+  it('relacionados: 4 miniaturas abaixo da ficha (ator principal → diretora → gênero), cada uma leva ao filme', () => {
+    cy.visit('/movie/1001')
+    cy.hydrated()
+    cy.get('[data-cy=movie-related] [data-cy=movie-related-link]')
+      .should('have.length', 4)
+      .then($a => [...$a].map(a => a.getAttribute('href')))
+      .should('deep.equal', ['/movie/2801', '/movie/2802', '/movie/2803', '/movie/2804'])
+    cy.get('#movie-related-title').should('have.text', 'Filmes relacionados')
+    cy.get('[data-cy=movie-related] li').first().should('contain', 'Filme Sintético 2801').and('contain', '2020')
+    cy.get('[data-cy=movie-related-link]').first().click()
+    cy.location('pathname').should('eq', '/movie/2801')
+    cy.get('[data-cy=movie-title]').should('contain', 'Filme Sintético 2801')
   })
 
   it('logado: assistido, favorito, lista e nota com review persistem', () => {

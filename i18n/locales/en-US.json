@@ -103,7 +103,7 @@
       "ranking": "This movie lover hasn't built a ranking yet.",
       "watchedOwn": "You haven't marked any movie as watched yet.",
       "watched": "No watched movies to show.",
-      "toWatchOwn": "Your watchlist is empty. Use \"Add to list\" on a movie page.",
+      "toWatchOwn": "Your watchlist is empty. Use \"Want to watch\" on a movie page.",
       "toWatch": "No movies on the watchlist.",
       "ratedOwn": "You haven't rated any movie yet.",
       "rated": "No rated movies to show.",
@@ -217,6 +217,7 @@
     "notInformed": "Not available",
     "cast": "Cast",
     "castEmpty": "Cast not available right now.",
+    "related": "Related movies",
     "info": {
       "country": "Country",
       "originalTitle": "Original title",
@@ -230,7 +231,7 @@
       "watched": "Watched",
       "markFavorite": "Mark as favorite",
       "favorited": "Favorite",
-      "addToList": "Add to list",
+      "addToList": "Want to watch",
       "listed": "In your list"
     },
     "review": {

@@ -252,6 +252,36 @@ export async function discoverMovies(
   }
 }
 
+/** Filtro de "filmes relacionados": uma pessoa no elenco, uma pessoa na equipe ou um gênero. */
+export type TmdbRelatedFilter =
+  | { withCast: number }
+  | { withCrew: number }
+  | { withGenre: number }
+
+/**
+ * Primeira página de `/discover/movie` com um filtro de relacionados, dos mais populares para os
+ * menos populares, no idioma pedido. Não grava nada. Retorna null se o TMDB falhar.
+ */
+export async function discoverRelated(filter: TmdbRelatedFilter, locale: Locale): Promise<TmdbSearchResult[] | null> {
+  const params: Record<string, string> = { language: locale, sort_by: 'popularity.desc', include_adult: 'false', page: '1' }
+  if ('withCast' in filter) params.with_cast = String(filter.withCast)
+  else if ('withCrew' in filter) params.with_crew = String(filter.withCrew)
+  else params.with_genres = String(filter.withGenre)
+  try {
+    const res = await tmdbGet('/discover/movie', params)
+    if (!res.ok) {
+      getLogger().warn('tmdb_related_unexpected_status', { status: res.status })
+      return null
+    }
+    const body = (await res.json()) as { results?: TmdbSearchResult[] }
+    return Array.isArray(body.results) ? body.results.filter(r => typeof r?.id === 'number') : []
+  }
+  catch (error) {
+    getLogger().warn('tmdb_related_unavailable', { error })
+    return null
+  }
+}
+
 export type TmdbHomeList = 'popular' | 'top_rated'
 
 /**

@@ -103,7 +103,7 @@
       "ranking": "Este cinéfilo todavía no armó su ranking.",
       "watchedOwn": "Todavía no marcaste ninguna película como vista.",
       "watched": "No hay películas vistas para mostrar.",
-      "toWatchOwn": "Tu lista \"por ver\" está vacía. Usa \"Añadir a la lista\" en la página de una película.",
+      "toWatchOwn": "Tu lista \"por ver\" está vacía. Usa \"Quiero verla\" en la página de una película.",
       "toWatch": "No hay películas en la lista \"por ver\".",
       "ratedOwn": "Todavía no puntuaste ninguna película.",
       "rated": "No hay películas puntuadas para mostrar.",
@@ -217,6 +217,7 @@
     "notInformed": "No disponible",
     "cast": "Reparto",
     "castEmpty": "Reparto no disponible por el momento.",
+    "related": "Películas relacionadas",
     "info": {
       "country": "País",
       "originalTitle": "Título original",
@@ -230,7 +231,7 @@
       "watched": "Vista",
       "markFavorite": "Marcar como favorita",
       "favorited": "Favorita",
-      "addToList": "Añadir a la lista",
+      "addToList": "Quiero verla",
       "listed": "En tu lista"
     },
     "review": {

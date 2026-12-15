@@ -302,6 +302,7 @@ function homeListResponse(list: string, params: URLSearchParams): Record<string,
  * da maior para a menor; qualquer outra combinação não encontra nada.
  */
 function discoverResponse(params: URLSearchParams): Record<string, unknown> {
+  if (!params.has('with_watch_providers')) return relatedResponse(params)
   const hit = params.get('with_genres') === '35' && params.get('with_watch_providers') === '8'
   const lang = (params.get('language') ?? 'en-US').split('-')[0]
   const votes: Array<[number, number]> = hit ? [[2611, 8.7], [2612, 8.4], [2613, 8.1]] : []
@@ -313,6 +314,34 @@ function discoverResponse(params: URLSearchParams): Record<string, unknown> {
       const m = syntheticMovie(id)
       const tr = m.translations.find(t => t.iso_639_1 === lang)
       return { id, title: tr?.title ?? m.title, original_title: m.original_title, release_date: m.release_date, poster_path: m.poster_path, vote_average: vote }
+    }),
+  }
+}
+
+/**
+ * Relacionados fictícios (descoberta sem streaming), pensados para o filme 1001:
+ * ator principal (10011) → 1001 (o próprio), 2801, 2802; diretora (10018) → 2802 (repetido), 2803;
+ * segunda atriz (10012) → nada; Ação (28) → 2804, 2805, 2806. Esperado: 2801, 2802, 2803, 2804.
+ * Qualquer outro filtro não encontra nada.
+ */
+const RELATED: Record<string, number[]> = {
+  'with_cast=10011': [1001, 2801, 2802],
+  'with_crew=10018': [2802, 2803],
+  'with_cast=10012': [],
+  'with_genres=28': [2804, 2805, 2806],
+}
+function relatedResponse(params: URLSearchParams): Record<string, unknown> {
+  const key = ['with_cast', 'with_crew', 'with_genres'].map(k => (params.has(k) ? `${k}=${params.get(k)}` : null)).find(Boolean)
+  const ids = (key && RELATED[key]) || []
+  const lang = (params.get('language') ?? 'en-US').split('-')[0]
+  return {
+    page: 1,
+    total_pages: ids.length ? 1 : 0,
+    total_results: ids.length,
+    results: ids.map((id) => {
+      const m = findMovie(id)!
+      const tr = m.translations.find(t => t.iso_639_1 === lang)
+      return { id, title: tr?.title ?? m.title, original_title: m.original_title, release_date: m.release_date, poster_path: m.poster_path, vote_average: m.vote_average }
     }),
   }
 }

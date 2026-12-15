@@ -7,11 +7,12 @@ import { enforceRateLimit } from '../../lib/ratelimit.ts'
 import { QUICK_TIP_MIN_VOTE_AVERAGE, QUICK_TIP_MIN_VOTE_COUNT, QUICK_TIP_PROVIDER_IDS } from '../../lib/streaming.ts'
 import { getHomeList } from '../../services/home-list.service.ts'
 import { listGenres } from '../../services/movie.service.ts'
+import { getRelatedMovies } from '../../services/related.service.ts'
 import { discoverMovies, searchMovies } from '../../services/tmdb.service.ts'
 import type { TmdbSearchPage } from '../../services/tmdb.service.ts'
 import { MESSAGES, tmdbUnavailable } from '../errors.ts'
 import type { Resolvers } from '../generated/resolvers-types.ts'
-import { parseInput } from '../validation.ts'
+import { parseInput, tmdbIdSchema } from '../validation.ts'
 
 const searchSchema = z.object({
   query: z.string().transform(v => v.trim().replace(/\s+/g, ' ')).refine(v => v.length >= 2 && v.length <= 100, MESSAGES.invalidSearch),
@@ -67,6 +68,19 @@ export const discoveryResolvers: Resolvers = {
     },
 
     movieGenres: async (_p, _a, ctx) => (await listGenres(ctx.locale)).map(g => ({ id: String(g.id), name: g.name })),
+
+    async relatedMovies(_p, args, ctx) {
+      const movieId = parseInput(tmdbIdSchema, args.movie_id)
+      const items = await getRelatedMovies(movieId, ctx.locale, { ip: ctx.ip })
+      return items.map(m => ({
+        id: String(m.id),
+        title: m.title,
+        original_title: m.originalTitle,
+        release_date: m.releaseDate,
+        poster_path: m.posterPath,
+        vote_average: m.voteAverage,
+      }))
+    },
 
     async quickTip(_p, args, ctx) {
       const input = parseInput(quickTipSchema, { genreId: args.genre_id, providerId: args.provider_id, page: args.page })

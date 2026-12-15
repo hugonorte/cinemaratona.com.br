@@ -98,6 +98,9 @@ function openReview() {
           <MovieStreamingList class="movie-page__streaming" :streaming="movie.streaming_br" />
 
           <MovieInfoList class="movie-page__info" :movie="movie" />
+
+          <!-- Abaixo da data de lançamento (último item da ficha). -->
+          <MovieRelated :key="movie.id" :movie-id="movie.id" />
         </section>
 
         <MovieCastList class="movie-page__cast" :cast="movie.credits?.cast ?? []" />
