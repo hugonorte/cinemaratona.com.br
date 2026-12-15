@@ -66,6 +66,10 @@
     "following": "Following",
     "followers": "{n} follower | {n} followers",
     "loadMore": "Load more",
+    "releases": {
+      "title": "New releases",
+      "more": "See more"
+    },
     "notFound": "Profile not found",
     "openMovie": "View details of {title}",
     "position": "Rank {n}",

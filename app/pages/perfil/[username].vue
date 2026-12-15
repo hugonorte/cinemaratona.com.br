@@ -78,6 +78,8 @@ function onFollowChange(result: { followed: boolean, followers: number }) {
     </ProfileHero>
 
     <ProfileFeed v-model="view" :user-id="profile.user.id" :own="own" />
+
+    <ProfileReleases />
   </div>
 </template>
 

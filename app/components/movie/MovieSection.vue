@@ -10,11 +10,13 @@ withDefaults(defineProps<{
   badge?: 'rating' | 'release' | 'none'
   loading?: boolean
   viewAllTo?: RouteLocationRaw
+  /** Texto do link (padrão: "Ver todos"). */
+  viewAllLabel?: string
   emptyText?: string
   /** Total da lista, exibido em pílula ao lado do título (a partir de sm). */
   count?: number | null
   singleRow?: boolean
-}>(), { badge: 'rating', loading: false, viewAllTo: undefined, emptyText: undefined, count: null, singleRow: false })
+}>(), { badge: 'rating', loading: false, viewAllTo: undefined, viewAllLabel: undefined, emptyText: undefined, count: null, singleRow: false })
 </script>
 
 <template>
@@ -25,8 +27,8 @@ withDefaults(defineProps<{
           {{ title }}
           <span v-if="count != null && !loading" class="movie-section__count">{{ count }}</span>
         </SectionHeading>
-        <NuxtLink v-if="viewAllTo" :to="viewAllTo" class="movie-section__view-all">
-          {{ $t('common.viewAll') }}
+        <NuxtLink v-if="viewAllTo" :to="viewAllTo" class="movie-section__view-all" :data-cy="`${id}-view-all`">
+          {{ viewAllLabel ?? $t('common.viewAll') }}
           <BaseIcon name="chevron-right" :size="15" />
         </NuxtLink>
       </div>

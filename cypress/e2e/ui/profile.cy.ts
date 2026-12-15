@@ -114,6 +114,23 @@ describe('UI: perfil', () => {
     cy.get('[role=dialog]').should('be.visible')
   })
 
+  it('lançamentos abaixo do feed: uma fileira de miniaturas e "Veja mais" leva à lista completa', () => {
+    cy.seedUser({ name: 'Leo Lancamentos', username: 'leo-lancamentos' })
+    cy.viewport(1280, 900)
+    cy.visit('/perfil/leo-lancamentos')
+    cy.hydrated()
+    cy.get('#profile-releases-title').should('contain', 'Lançamentos')
+    // 5 no desktop, todos com link para o filme (lista now_playing do mock: 2851...).
+    cy.get('#profile-releases [data-cy=movie-card-link]').filter(':visible').should('have.length', 5)
+      .first().should('have.attr', 'href', '/movie/2851')
+    cy.viewport(390, 844)
+    cy.get('#profile-releases [data-cy=movie-card-link]').filter(':visible').should('have.length', 4)
+
+    cy.get('[data-cy=profile-releases-view-all]').should('contain', 'Veja mais')
+      .and('have.attr', 'href', '/filmes?lista=lancamentos').click()
+    cy.get('[data-cy=movie-list-title]').should('have.text', 'Lançamentos')
+  })
+
   it('username inexistente responde 404', () => {
     cy.request({ url: '/perfil/ninguem-aqui', failOnStatusCode: false }).its('status').should('eq', 404)
   })
