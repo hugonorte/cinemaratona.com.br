@@ -32,7 +32,10 @@ describe('UI: perfil', () => {
         cy.get('[data-cy=profile-feed] li').should('have.length', 6)
         cy.get('[data-cy=load-more]').should('not.exist')
 
-        // Ícones ao lado do título trocam a visão principal.
+        // Ícones ao lado do título trocam a visão principal; a legenda fixa abaixo diz o que é cada um.
+        cy.get('[data-cy=profile-tabs-legend] li').then($li => [...$li].map(li => li.textContent!.trim()))
+          .should('deep.equal', ['Feed', 'Favoritos', 'Reviews', 'Ranking'])
+        cy.get('[data-cy=profile-tabs-legend]').should('be.visible')
         cy.get('[data-cy=profile-tab-favoritos]').click()
         cy.location('search').should('eq', '?secao=favoritos')
         cy.get('[data-cy=profile-feed] li').should('have.length', 1)
