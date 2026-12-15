@@ -6,8 +6,8 @@ import type { ProfileView, TabView } from '~/types/profile'
 /**
  * Ícones ao lado do título do feed: trocam a visão principal (feed, favoritos, reviews, ranking).
  * Numa lista aberta pelos números do topo, nenhum ícone fica ativo (o do feed recebe o foco).
- * Abaixo deles, uma legenda fixa diz o que cada ícone significa (só visual: as abas já têm
- * aria-label, então a legenda fica fora da árvore de acessibilidade).
+ * Abaixo de cada ícone, fixo, o nome dele (só visual: as abas já têm aria-label, então o
+ * nome fica fora da árvore de acessibilidade).
  */
 const props = defineProps<{ modelValue: ProfileView, controls: string }>()
 const emit = defineEmits<{ 'update:modelValue': [value: ProfileView] }>()
@@ -36,12 +36,17 @@ function onKeydown(event: KeyboardEvent, index: number) {
 </script>
 
 <template>
-  <div class="profile-view-tabs">
-    <div class="profile-view-tabs__list" role="tablist" :aria-label="t('profile.views.label')">
+  <!-- Cada coluna: o ícone (aba) e, exatamente abaixo, o nome dele. -->
+  <div class="profile-view-tabs" role="tablist" :aria-label="t('profile.views.label')">
+    <div
+      v-for="(view, index) in TAB_VIEWS"
+      :key="view"
+      class="profile-view-tabs__item"
+      :class="{ 'profile-view-tabs__item--active': view === modelValue }"
+      role="presentation"
+    >
       <button
-        v-for="(view, index) in TAB_VIEWS"
         :id="`profile-tab-${view}`"
-        :key="view"
         ref="tabs"
         type="button"
         role="tab"
@@ -50,7 +55,6 @@ function onKeydown(event: KeyboardEvent, index: number) {
         :aria-selected="view === modelValue"
         :aria-controls="controls"
         :aria-label="t(`profile.views.${view}`)"
-        :title="t(`profile.views.${view}`)"
         :tabindex="view === focusable ? 0 : -1"
         :data-cy="`profile-tab-${view}`"
         @click="emit('update:modelValue', view)"
@@ -58,55 +62,40 @@ function onKeydown(event: KeyboardEvent, index: number) {
       >
         <BaseIcon :name="ICONS[view]" :size="18" :filled="view === 'favoritos' && view === modelValue" />
       </button>
-    </div>
-
-    <ul class="profile-view-tabs__legend" aria-hidden="true" data-cy="profile-tabs-legend">
-      <li
-        v-for="view in TAB_VIEWS"
-        :key="view"
-        class="profile-view-tabs__legend-item"
-        :class="{ 'profile-view-tabs__legend-item--active': view === modelValue }"
-      >
-        <BaseIcon :name="ICONS[view]" :size="13" />
+      <!-- Só visual: a aba já tem o nome no aria-label. -->
+      <span class="profile-view-tabs__caption" aria-hidden="true" data-cy="profile-tab-caption" @click="emit('update:modelValue', view)">
         {{ t(`profile.views.${view}`) }}
-      </li>
-    </ul>
+      </span>
+    </div>
   </div>
 </template>
 
 <style lang="scss" scoped>
 .profile-view-tabs {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  align-items: flex-start;
+  gap: 10px;
 
-  // Com o título ao lado (a partir de sm), ícones e legenda alinham à direita.
-  @include mq(sm) {
-    align-items: flex-end;
-  }
-
-  &__list {
+  &__item {
     display: flex;
-    gap: 6px;
-  }
-
-  &__legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 12px;
-    color: $text-muted;
-    font-size: 0.75rem;
-  }
-
-  &__legend-item {
-    display: inline-flex;
+    flex-direction: column;
     align-items: center;
-    gap: 4px;
-    white-space: nowrap;
+    gap: 6px;
+    min-width: 44px;
+  }
 
-    &--active {
-      color: $red-bright;
-    }
+  &__caption {
+    color: $text-muted;
+    font-size: 0.72rem;
+    line-height: 1.2;
+    text-align: center;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color $transition;
+  }
+
+  &__item--active &__caption {
+    color: $red-bright;
   }
 
   &__tab {
