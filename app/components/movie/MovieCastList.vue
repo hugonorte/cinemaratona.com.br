@@ -1,9 +1,13 @@
 <script setup lang="ts">
 import type { CastMember } from '~/types/movie'
 
-/** Elenco: foto (ou iniciais), nome e personagem. Celular: rolagem lateral; lg: coluna. */
+/**
+ * Elenco: foto (ou iniciais), nome e personagem; cada pessoa leva aos filmes dela (/filmes?ator=).
+ * Celular: rolagem lateral; lg: coluna.
+ */
 defineProps<{ cast: CastMember[] }>()
 const { t } = useI18n()
+const movieListPath = useMovieListPath()
 const tmdbImage = useTmdbImage()
 // Fotos que falharam ao carregar viram iniciais.
 const failed = ref(new Set<string>())
@@ -19,23 +23,30 @@ const markFailed = (id: string) => (failed.value = new Set(failed.value).add(id)
       {{ t('moviePage.castEmpty') }}
     </p>
     <ul v-else class="movie-cast-list__items" data-cy="movie-cast">
-      <li v-for="person in cast" :key="person.id" class="movie-cast-list__person">
-        <img
-          v-if="person.profile_path && !failed.has(person.id)"
-          class="movie-cast-list__photo"
-          :src="tmdbImage(person.profile_path, 'w185')!"
-          :alt="person.name"
-          loading="lazy"
-          decoding="async"
-          width="56"
-          height="84"
-          @error="markFailed(person.id)"
+      <li v-for="person in cast" :key="person.id">
+        <NuxtLink
+          :to="movieListPath({ ator: person.id })"
+          class="movie-cast-list__person"
+          :title="t('movieList.title.cast', { name: person.name })"
+          data-cy="movie-cast-link"
         >
-        <UserAvatar v-else class="movie-cast-list__photo movie-cast-list__photo--fallback" :name="person.name" :size="56" />
-        <div class="movie-cast-list__info">
-          <strong class="movie-cast-list__name">{{ person.name }}</strong>
-          <span v-if="person.character" class="movie-cast-list__character">{{ person.character }}</span>
-        </div>
+          <img
+            v-if="person.profile_path && !failed.has(person.id)"
+            class="movie-cast-list__photo"
+            :src="tmdbImage(person.profile_path, 'w185')!"
+            :alt="person.name"
+            loading="lazy"
+            decoding="async"
+            width="56"
+            height="84"
+            @error="markFailed(person.id)"
+          >
+          <UserAvatar v-else class="movie-cast-list__photo movie-cast-list__photo--fallback" :name="person.name" :size="56" />
+          <div class="movie-cast-list__info">
+            <strong class="movie-cast-list__name">{{ person.name }}</strong>
+            <span v-if="person.character" class="movie-cast-list__character">{{ person.character }}</span>
+          </div>
+        </NuxtLink>
       </li>
     </ul>
   </section>
@@ -82,6 +93,23 @@ const markFailed = (id: string) => (failed.value = new Set(failed.value).add(id)
 
   &__person {
     display: flex;
+    height: 100%;
+    color: inherit;
+    transition: border-color $transition;
+
+    @include hover {
+      border-color: rgba(229, 25, 35, 0.55);
+
+      .movie-cast-list__name {
+        color: $red-bright;
+      }
+    }
+
+    &:focus-visible {
+      outline: 2px solid $red-primary;
+      outline-offset: 2px;
+    }
+
     align-items: center;
     gap: 12px;
     padding: 8px;

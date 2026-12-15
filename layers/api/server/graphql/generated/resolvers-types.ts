@@ -1,5 +1,5 @@
 import type { GraphQLResolveInfo } from 'graphql';
-import type { UserParent, MovieParent, ReviewParent, FriendshipParent, FriendRecommendationParent, ActivityParent, RankedMovieParent } from '../mappers.ts';
+import type { UserParent, MovieParent, ReviewParent, FriendshipParent, FriendRecommendationParent, ActivityParent, RankedMovieParent, MovieListPageParent } from '../mappers.ts';
 import type { GraphQLContext } from '../context.ts';
 export type Maybe<T> = T | null;
 export type InputMaybe<T> = Maybe<T>;
@@ -187,6 +187,69 @@ export type MovieCredits = {
   cast: Array<CastMember>;
   directors: Array<CrewMember>;
 };
+
+/** Os critérios aplicados, com nomes no idioma da requisição (para o título da página). */
+export type MovieListCriteria = {
+  __typename?: 'MovieListCriteria';
+  cast?: Maybe<MovieListCriterion>;
+  country?: Maybe<Scalars['String']['output']>;
+  crew?: Maybe<MovieListCriterion>;
+  genre?: Maybe<MovieListCriterion>;
+  list?: Maybe<MovieListKind>;
+  provider?: Maybe<MovieListCriterion>;
+  sort?: Maybe<MovieListSort>;
+  year?: Maybe<Scalars['Int']['output']>;
+};
+
+/** Pessoa, gênero ou streaming de um critério; name é null se não for encontrado. */
+export type MovieListCriterion = {
+  __typename?: 'MovieListCriterion';
+  id: Scalars['ID']['output'];
+  name?: Maybe<Scalars['String']['output']>;
+};
+
+/** Critérios da listagem genérica. Os IDs são do TMDB. */
+export type MovieListFilter = {
+  /** Pessoa no elenco (ator ou atriz). */
+  cast_id?: InputMaybe<Scalars['ID']['input']>;
+  /** País de origem (ISO 3166-1, ex.: BR). */
+  country?: InputMaybe<Scalars['String']['input']>;
+  /** Pessoa na equipe (ex.: diretor). */
+  crew_id?: InputMaybe<Scalars['ID']['input']>;
+  genre_id?: InputMaybe<Scalars['ID']['input']>;
+  /** Lista pronta; não se combina com os demais critérios. */
+  list?: InputMaybe<MovieListKind>;
+  /** Streaming por assinatura no Brasil. */
+  provider_id?: InputMaybe<Scalars['ID']['input']>;
+  sort?: InputMaybe<MovieListSort>;
+  /** Ano de lançamento. */
+  year?: InputMaybe<Scalars['Int']['input']>;
+};
+
+/** Lista pronta do TMDB, região BR. */
+export type MovieListKind =
+  /** Lançamentos em cartaz (/movie/now_playing). */
+  | 'NOW_PLAYING'
+  /** Em alta (/movie/popular). */
+  | 'POPULAR'
+  /** Melhores médias (/movie/top_rated). */
+  | 'TOP_RATED';
+
+export type MovieListPage = {
+  __typename?: 'MovieListPage';
+  criteria: MovieListCriteria;
+  page: Scalars['Int']['output'];
+  results: Array<MovieSummary>;
+  total_pages: Scalars['Int']['output'];
+};
+
+export type MovieListSort =
+  /** Lançados mais recentemente primeiro (até hoje). */
+  | 'NEWEST'
+  /** Mais populares primeiro (padrão). */
+  | 'POPULARITY'
+  /** Maior nota primeiro (com um mínimo de votos). */
+  | 'RATING';
 
 export type MoviePage = {
   __typename?: 'MoviePage';
@@ -414,6 +477,12 @@ export type Query = {
   movie: Movie;
   /** Gêneros de filme no idioma da requisição, por nome. */
   movieGenres: Array<Genre>;
+  /**
+   * Listagem genérica de filmes (página /filmes), 20 por página, no idioma da requisição. Os
+   * critérios de filter se combinam (ex.: gênero + ano + streaming); filter.list (lista pronta do
+   * TMDB) não se combina com nenhum outro. Não grava nada. page: de 1 a 500.
+   */
+  movieList: MovieListPage;
   /** Ranking pessoal de user_id (até 100 filmes), na ordem escolhida por ele. Público. */
   movieRankingByUser: Array<RankedMovie>;
   /** Nota e review do usuário autenticado para o filme (null se não avaliou ou sem sessão). */
@@ -509,6 +578,12 @@ export type QueryHomeMoviesArgs = {
 
 export type QueryMovieArgs = {
   id: Scalars['ID']['input'];
+};
+
+
+export type QueryMovieListArgs = {
+  filter: MovieListFilter;
+  page?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
@@ -789,6 +864,12 @@ export type ResolversTypes = {
   Locale: Locale;
   Movie: ResolverTypeWrapper<MovieParent>;
   MovieCredits: ResolverTypeWrapper<MovieCredits>;
+  MovieListCriteria: ResolverTypeWrapper<MovieListCriteria>;
+  MovieListCriterion: ResolverTypeWrapper<MovieListCriterion>;
+  MovieListFilter: MovieListFilter;
+  MovieListKind: MovieListKind;
+  MovieListPage: ResolverTypeWrapper<MovieListPageParent>;
+  MovieListSort: MovieListSort;
   MoviePage: ResolverTypeWrapper<Omit<MoviePage, 'movies'> & { movies: Array<ResolversTypes['Movie']> }>;
   MovieSearchPage: ResolverTypeWrapper<MovieSearchPage>;
   MovieSearchResult: ResolverTypeWrapper<MovieSearchResult>;
@@ -829,6 +910,10 @@ export type ResolversParentTypes = {
   Int: Scalars['Int']['output'];
   Movie: MovieParent;
   MovieCredits: MovieCredits;
+  MovieListCriteria: MovieListCriteria;
+  MovieListCriterion: MovieListCriterion;
+  MovieListFilter: MovieListFilter;
+  MovieListPage: MovieListPageParent;
   MoviePage: Omit<MoviePage, 'movies'> & { movies: Array<ResolversParentTypes['Movie']> };
   MovieSearchPage: MovieSearchPage;
   MovieSearchResult: MovieSearchResult;
@@ -939,6 +1024,29 @@ export type MovieCreditsResolvers<ContextType = GraphQLContext, ParentType exten
   directors?: Resolver<Array<ResolversTypes['CrewMember']>, ParentType, ContextType>;
 };
 
+export type MovieListCriteriaResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['MovieListCriteria'] = ResolversParentTypes['MovieListCriteria']> = {
+  cast?: Resolver<Maybe<ResolversTypes['MovieListCriterion']>, ParentType, ContextType>;
+  country?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  crew?: Resolver<Maybe<ResolversTypes['MovieListCriterion']>, ParentType, ContextType>;
+  genre?: Resolver<Maybe<ResolversTypes['MovieListCriterion']>, ParentType, ContextType>;
+  list?: Resolver<Maybe<ResolversTypes['MovieListKind']>, ParentType, ContextType>;
+  provider?: Resolver<Maybe<ResolversTypes['MovieListCriterion']>, ParentType, ContextType>;
+  sort?: Resolver<Maybe<ResolversTypes['MovieListSort']>, ParentType, ContextType>;
+  year?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+};
+
+export type MovieListCriterionResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['MovieListCriterion'] = ResolversParentTypes['MovieListCriterion']> = {
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  name?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+};
+
+export type MovieListPageResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['MovieListPage'] = ResolversParentTypes['MovieListPage']> = {
+  criteria?: Resolver<ResolversTypes['MovieListCriteria'], ParentType, ContextType>;
+  page?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  results?: Resolver<Array<ResolversTypes['MovieSummary']>, ParentType, ContextType>;
+  total_pages?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+};
+
 export type MoviePageResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['MoviePage'] = ResolversParentTypes['MoviePage']> = {
   has_more?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   movies?: Resolver<Array<ResolversTypes['Movie']>, ParentType, ContextType>;
@@ -1015,6 +1123,7 @@ export type QueryResolvers<ContextType = GraphQLContext, ParentType extends Reso
   me?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType>;
   movie?: Resolver<ResolversTypes['Movie'], ParentType, ContextType, RequireFields<QueryMovieArgs, 'id'>>;
   movieGenres?: Resolver<Array<ResolversTypes['Genre']>, ParentType, ContextType>;
+  movieList?: Resolver<ResolversTypes['MovieListPage'], ParentType, ContextType, RequireFields<QueryMovieListArgs, 'filter'>>;
   movieRankingByUser?: Resolver<Array<ResolversTypes['RankedMovie']>, ParentType, ContextType, RequireFields<QueryMovieRankingByUserArgs, 'user_id'>>;
   myReview?: Resolver<Maybe<ResolversTypes['Review']>, ParentType, ContextType, RequireFields<QueryMyReviewArgs, 'movie_id'>>;
   quickTip?: Resolver<ResolversTypes['MovieSearchPage'], ParentType, ContextType, RequireFields<QueryQuickTipArgs, 'genre_id' | 'provider_id'>>;
@@ -1109,6 +1218,9 @@ export type Resolvers<ContextType = GraphQLContext> = {
   Genre?: GenreResolvers<ContextType>;
   Movie?: MovieResolvers<ContextType>;
   MovieCredits?: MovieCreditsResolvers<ContextType>;
+  MovieListCriteria?: MovieListCriteriaResolvers<ContextType>;
+  MovieListCriterion?: MovieListCriterionResolvers<ContextType>;
+  MovieListPage?: MovieListPageResolvers<ContextType>;
   MoviePage?: MoviePageResolvers<ContextType>;
   MovieSearchPage?: MovieSearchPageResolvers<ContextType>;
   MovieSearchResult?: MovieSearchResultResolvers<ContextType>;

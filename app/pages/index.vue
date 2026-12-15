@@ -7,6 +7,7 @@ import type { Movie } from '~/types/movie'
 
 const { t, locale } = useI18n()
 const gql = useGraphql()
+const movieListPath = useMovieListPath()
 
 type HomeMovie = Omit<Movie, 'runtime'>
 
@@ -50,6 +51,7 @@ useSeoMeta({
       :movies="data.popular"
       badge="rating"
       :loading="loading"
+      :view-all-to="movieListPath({ lista: 'em-alta' })"
     />
     <MovieSection
       id="preferidos"
@@ -57,6 +59,7 @@ useSeoMeta({
       :movies="data.topRated"
       badge="rating"
       :loading="loading"
+      :view-all-to="movieListPath({ lista: 'melhores' })"
     />
     <TestimonialsSection />
   </div>

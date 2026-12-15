@@ -282,6 +282,59 @@ export async function discoverRelated(filter: TmdbRelatedFilter, locale: Locale)
   }
 }
 
+function toSearchPage(body: { page?: number, total_pages?: number, results?: TmdbSearchResult[] }, page: number): TmdbSearchPage {
+  return {
+    page: typeof body.page === 'number' ? body.page : page,
+    // O TMDB não entrega além da página 500.
+    totalPages: Math.min(typeof body.total_pages === 'number' ? body.total_pages : 0, 500),
+    results: Array.isArray(body.results) ? body.results.filter(r => typeof r?.id === 'number') : [],
+  }
+}
+
+/**
+ * Página de filmes da listagem genérica (/filmes): `/discover/movie` com os parâmetros já
+ * montados (ver movie-list.service) ou uma lista pronta (`/movie/{list}`, região BR).
+ * Não grava nada. Retorna null se o TMDB falhar.
+ */
+export async function fetchMovieListPage(
+  source: { discover: Record<string, string> } | { list: 'popular' | 'top_rated' | 'now_playing' },
+  locale: Locale,
+  page: number,
+): Promise<TmdbSearchPage | null> {
+  const [path, params] = 'list' in source
+    ? [`/movie/${source.list}`, { language: locale, region: 'BR', page: String(page) }]
+    : ['/discover/movie', { ...source.discover, language: locale, include_adult: 'false', page: String(page) }]
+  try {
+    const res = await tmdbGet(path, params)
+    if (!res.ok) {
+      getLogger().warn('tmdb_movie_list_unexpected_status', { status: res.status, path })
+      return null
+    }
+    return toSearchPage((await res.json()) as Parameters<typeof toSearchPage>[0], page)
+  }
+  catch (error) {
+    getLogger().warn('tmdb_movie_list_unavailable', { path, error })
+    return null
+  }
+}
+
+/** Nome de uma pessoa (ator, diretor...) no idioma pedido. null se não existir ou o TMDB falhar. */
+export async function fetchPersonName(personId: number, locale: Locale): Promise<string | null> {
+  try {
+    const res = await tmdbGet(`/person/${personId}`, { language: locale })
+    if (!res.ok) {
+      if (res.status !== 404) getLogger().warn('tmdb_person_unexpected_status', { status: res.status, personId })
+      return null
+    }
+    const body = (await res.json()) as { name?: string }
+    return typeof body?.name === 'string' && body.name.trim() ? body.name.trim() : null
+  }
+  catch (error) {
+    getLogger().warn('tmdb_person_unavailable', { personId, error })
+    return null
+  }
+}
+
 export type TmdbHomeList = 'popular' | 'top_rated'
 
 /**

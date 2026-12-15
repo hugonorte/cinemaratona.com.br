@@ -25,6 +25,7 @@ const config: CodegenConfig = {
           FriendRecommendation: '../mappers.ts#FriendRecommendationParent',
           Activity: '../mappers.ts#ActivityParent',
           RankedMovie: '../mappers.ts#RankedMovieParent',
+          MovieListPage: '../mappers.ts#MovieListPageParent',
         },
       },
     },

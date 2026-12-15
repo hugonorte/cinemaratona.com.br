@@ -207,6 +207,37 @@
     "starsLabel": "{n} de {max} estrelas",
     "rateN": "Dar nota {n} de {max}"
   },
+  "movieList": {
+    "notFound": "Listagem não encontrada",
+    "unknownName": "(desconhecido)",
+    "empty": "Nenhum filme encontrado.",
+    "unavailable": "Não foi possível carregar os filmes agora. Tente novamente em instantes.",
+    "title": {
+      "default": "Filmes",
+      "popular": "Filmes que estão em alta",
+      "topRated": "Filmes Preferidos dos Usuários",
+      "nowPlaying": "Lançamentos",
+      "cast": "Filmes com {name}",
+      "crew": "Filmes dirigidos por {name}",
+      "genre": "Filmes de {name}",
+      "provider": "Filmes disponíveis em {name}",
+      "country": "Filmes produzidos em {name}",
+      "year": "Filmes de {year}"
+    },
+    "chip": {
+      "cast": "Com {name}",
+      "crew": "Direção: {name}",
+      "genre": "Gênero: {name}",
+      "provider": "Streaming: {name}",
+      "country": "País: {name}",
+      "year": "Ano: {year}"
+    },
+    "sort": {
+      "popularity": "Mais populares",
+      "rating": "Melhores notas",
+      "newest": "Mais recentes"
+    }
+  },
   "moviePage": {
     "notFound": "Filme não encontrado",
     "details": "Detalhes do filme",

@@ -2,7 +2,8 @@
  * Servidor falso do TMDB (somente node:http), usado pelo Vitest (em processo) e pelo E2E (Docker).
  *
  * - Responde `GET /movie/{id}`, `GET /movie/{id}/credits`, `GET /movie/{id}/watch/providers`,
- *   `GET /search/movie`, `GET /discover/movie` e `GET /genre/movie/list` com dados FICTÍCIOS.
+ *   `GET /search/movie`, `GET /discover/movie`, `GET /movie/{popular|top_rated|now_playing}`,
+ *   `GET /person/{id}` e `GET /genre/movie/list` com dados FICTÍCIOS.
  * - Registra toda requisição recebida, para os testes provarem quando o TMDB foi ou não chamado.
  * - Rotas de controle (só para testes): `GET /__mock/requests`, `POST /__mock/reset`,
  *   `POST /__mock/config` com `{ "unavailable": boolean, "delayMs": number }`.
@@ -273,9 +274,12 @@ function searchResponse(query: string, language: string, page: number): Record<s
   }
 }
 
-/** Listas da home: popular = sintéticos 2701–2720, top_rated = 2751–2770 (gênero Comédia). */
+/**
+ * Listas prontas: popular = sintéticos 2701–2720, top_rated = 2751–2770, now_playing =
+ * 2851–2870 (gênero Comédia), página única.
+ */
 function homeListResponse(list: string, params: URLSearchParams): Record<string, unknown> {
-  const start = list === 'popular' ? 2701 : 2751
+  const start = list === 'popular' ? 2701 : list === 'now_playing' ? 2851 : 2751
   const lang = (params.get('language') ?? 'en-US').split('-')[0]
   return {
     page: 1,
@@ -329,21 +333,33 @@ const RELATED: Record<string, number[]> = {
   'with_crew=10018': [2802, 2803],
   'with_cast=10012': [],
   'with_genres=28': [2804, 2805, 2806],
+  // Listagem genérica com várias páginas (20 por página).
+  'with_genres=99': Array.from({ length: 25 }, (_, i) => 2901 + i),
 }
 function relatedResponse(params: URLSearchParams): Record<string, unknown> {
   const key = ['with_cast', 'with_crew', 'with_genres'].map(k => (params.has(k) ? `${k}=${params.get(k)}` : null)).find(Boolean)
-  const ids = (key && RELATED[key]) || []
+  const all = (key && RELATED[key]) || []
+  const page = Math.max(1, Number(params.get('page') ?? 1) || 1)
+  const ids = all.slice((page - 1) * 20, page * 20)
   const lang = (params.get('language') ?? 'en-US').split('-')[0]
   return {
-    page: 1,
-    total_pages: ids.length ? 1 : 0,
-    total_results: ids.length,
+    page,
+    total_pages: Math.ceil(all.length / 20),
+    total_results: all.length,
     results: ids.map((id) => {
       const m = findMovie(id)!
       const tr = m.translations.find(t => t.iso_639_1 === lang)
       return { id, title: tr?.title ?? m.title, original_title: m.original_title, release_date: m.release_date, poster_path: m.poster_path, vote_average: m.vote_average }
     }),
   }
+}
+
+/** Pessoas dos créditos fictícios: id = filme × 10 + papel (ver creditsFor). */
+function personName(id: number): string | null {
+  const movie = findMovie(Math.floor(id / 10))
+  if (!movie) return null
+  const roles: Record<number, string> = { 1: 'Ator Um', 2: 'Atriz Dois', 3: 'Atriz Três', 4: 'Dublê', 8: 'Diretora', 9: 'Roteirista' }
+  return roles[id % 10] ? `${roles[id % 10]} ${movie.id}` : null
 }
 
 function toTmdbResponse(m: MovieFixture): Record<string, unknown> {
@@ -477,8 +493,15 @@ export async function startTmdbMock(port = 0): Promise<TmdbMock> {
     }
 
     if (path === '/discover/movie') return sendJson(res, 200, discoverResponse(url.searchParams))
-    if (path === '/movie/popular' || path === '/movie/top_rated') {
+    if (path === '/movie/popular' || path === '/movie/top_rated' || path === '/movie/now_playing') {
       return sendJson(res, 200, homeListResponse(path.slice('/movie/'.length), url.searchParams))
+    }
+
+    const personMatch = /^\/person\/(\d+)$/.exec(path)
+    if (personMatch) {
+      const name = personName(Number(personMatch[1]))
+      if (!name) return sendJson(res, 404, { status_code: 34, status_message: 'Not found' })
+      return sendJson(res, 200, { id: Number(personMatch[1]), name })
     }
 
     if (path === '/search/movie') {

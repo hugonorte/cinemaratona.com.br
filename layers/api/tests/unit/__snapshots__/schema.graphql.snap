@@ -105,6 +105,13 @@ type Query {
   relatedMovies(movie_id: ID!): [MovieSearchResult!]!
 
   """
+  Listagem genérica de filmes (página /filmes), 20 por página, no idioma da requisição. Os
+  critérios de filter se combinam (ex.: gênero + ano + streaming); filter.list (lista pronta do
+  TMDB) não se combina com nenhum outro. Não grava nada. page: de 1 a 500.
+  """
+  movieList(filter: MovieListFilter!, page: Int): MovieListPage!
+
+  """
   Nota e review do usuário autenticado para o filme (null se não avaliou ou sem sessão).
   """
   myReview(movie_id: ID!): Review
@@ -574,4 +581,79 @@ input CreateReviewInput {
   """Inteiro de 1 a 10."""
   rating: Int!
   review: String
+}
+
+"""Lista pronta do TMDB, região BR."""
+enum MovieListKind {
+  """Em alta (/movie/popular)."""
+  POPULAR
+
+  """Melhores médias (/movie/top_rated)."""
+  TOP_RATED
+
+  """Lançamentos em cartaz (/movie/now_playing)."""
+  NOW_PLAYING
+}
+
+enum MovieListSort {
+  """Mais populares primeiro (padrão)."""
+  POPULARITY
+
+  """Maior nota primeiro (com um mínimo de votos)."""
+  RATING
+
+  """Lançados mais recentemente primeiro (até hoje)."""
+  NEWEST
+}
+
+"""Critérios da listagem genérica. Os IDs são do TMDB."""
+input MovieListFilter {
+  """Lista pronta; não se combina com os demais critérios."""
+  list: MovieListKind
+
+  """Pessoa no elenco (ator ou atriz)."""
+  cast_id: ID
+
+  """Pessoa na equipe (ex.: diretor)."""
+  crew_id: ID
+  genre_id: ID
+
+  """Ano de lançamento."""
+  year: Int
+
+  """Streaming por assinatura no Brasil."""
+  provider_id: ID
+
+  """País de origem (ISO 3166-1, ex.: BR)."""
+  country: String
+  sort: MovieListSort
+}
+
+"""
+Pessoa, gênero ou streaming de um critério; name é null se não for encontrado.
+"""
+type MovieListCriterion {
+  id: ID!
+  name: String
+}
+
+"""
+Os critérios aplicados, com nomes no idioma da requisição (para o título da página).
+"""
+type MovieListCriteria {
+  list: MovieListKind
+  cast: MovieListCriterion
+  crew: MovieListCriterion
+  genre: MovieListCriterion
+  year: Int
+  provider: MovieListCriterion
+  country: String
+  sort: MovieListSort
+}
+
+type MovieListPage {
+  page: Int!
+  total_pages: Int!
+  results: [MovieSummary!]!
+  criteria: MovieListCriteria!
 }
