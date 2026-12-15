@@ -33,9 +33,10 @@ function openAuth(mode: 'login' | 'register') {
   authModal.open(mode)
 }
 
-// Link ativo: Início (sem âncora) e páginas próprias do menu (Dica rápida).
+// Link ativo: Início (sem âncora), Meu perfil (o próprio perfil) e Dica rápida.
 const isHomeActive = (key: string) =>
   (key === 'home' && route.path === localePath('/') && !route.hash)
+  || (key === 'profile' && !!user.value && route.path === localePath(`/perfil/${encodeURIComponent(user.value.username)}`))
   || (key === 'quickTip' && route.path === localePath('/dica-rapida'))
 </script>
 

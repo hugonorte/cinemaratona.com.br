@@ -31,4 +31,20 @@ describe('UI: home e menu principal', () => {
     // O rodapé continua com as seções da home.
     cy.get('footer').contains('a', 'Preferidos dos usuários').should('have.attr', 'href', '/#preferidos')
   })
+
+  it('logado: Meu perfil no lugar de Início, no topo e no hamburguer', () => {
+    cy.seedUser({ name: 'Nina Nav', username: 'nina-nav' }).then((nina) => {
+      cy.login(nina.email, nina.password)
+      cy.visit('/')
+      cy.hydrated()
+      cy.get('.app-header__links a').then($a => [...$a].map(a => a.textContent!.trim())).should('deep.equal', ['Meu perfil', 'Dica rápida'])
+      cy.get('.app-header__links').contains('a', 'Meu perfil').should('have.attr', 'href', '/perfil/nina-nav')
+
+      cy.viewport(390, 844)
+      cy.get('.app-header__toggle').click()
+      cy.get('#mobile-drawer nav a').then($a => [...$a].map(a => a.textContent!.trim())).should('deep.equal', ['Meu perfil', 'Dica rápida'])
+      cy.get('#mobile-drawer nav').contains('a', 'Meu perfil').click()
+      cy.location('pathname').should('eq', '/perfil/nina-nav')
+    })
+  })
 })
