@@ -3,6 +3,7 @@
  * TMDB; criteria traz os nomes para o título. Cenários do mock: ver tests/mocks/tmdb-server.ts.
  */
 import { describe, expect, it } from 'vitest'
+import { fetchPersonName, resetPersonNameCache } from '../../server/services/tmdb.service.ts'
 import { TestClient } from '../helpers/app.ts'
 import { rows } from '../helpers/db.ts'
 import { useIntegrationLifecycle } from '../helpers/lifecycle.ts'
@@ -34,6 +35,46 @@ describe('movieList', () => {
     expect(tmdb().requests.find(r => r.path === '/person/10011')!.query).toMatchObject({ language: 'pt-BR' })
     // Nada é gravado.
     expect(await rows('SELECT tmdb_id FROM movies')).toHaveLength(0)
+  })
+
+  it('nome da pessoa é reaproveitado entre requisições (não repete /person no TMDB)', async () => {
+    resetPersonNameCache()
+    tmdb().reset()
+    for (let i = 0; i < 3; i++) {
+      const res = await new TestClient().gql(LIST, { f: { cast_id: '10011' } })
+      expect(res.body.data.movieList.criteria.cast).toEqual({ id: '10011', name: 'Ator Um 1001' })
+    }
+    expect(tmdb().requests.filter(r => r.path === '/person/10011')).toHaveLength(1)
+  })
+
+  it('o cache do nome da pessoa é separado por idioma', async () => {
+    resetPersonNameCache()
+    tmdb().reset()
+    await new TestClient().gql(LIST, { f: { cast_id: '10011' } }, { 'x-locale': 'pt-BR' })
+    await new TestClient().gql(LIST, { f: { cast_id: '10011' } }, { 'x-locale': 'en-US' })
+    const langs = tmdb().requests.filter(r => r.path === '/person/10011').map(r => r.query.language)
+    expect(langs).toEqual(['pt-BR', 'en-US'])
+  })
+
+  it('falha do TMDB e pessoa inexistente não ficam presas no cache do nome', async () => {
+    resetPersonNameCache()
+    tmdb().reset()
+    const calls = (id: number) => tmdb().requests.filter(r => r.path === `/person/${id}`).length
+    tmdb().config.unavailable = true
+    try {
+      expect(await fetchPersonName(10011, 'pt-BR')).toBeNull()
+    }
+    finally {
+      tmdb().config.unavailable = false
+    }
+    // O cliente do TMDB repete uma vez em 5xx: conta só o que acontece depois da falha.
+    const afterFailure = calls(10011)
+    expect(await fetchPersonName(10011, 'pt-BR')).toBe('Ator Um 1001')
+    expect(calls(10011)).toBe(afterFailure + 1)
+    // 404: pode passar a existir depois; não é guardado.
+    expect(await fetchPersonName(99_999_991, 'pt-BR')).toBeNull()
+    expect(await fetchPersonName(99_999_991, 'pt-BR')).toBeNull()
+    expect(calls(99_999_991)).toBe(2)
   })
 
   it('critérios combinados viram um só /discover/movie; gênero e streaming com nome', async () => {

@@ -5,6 +5,7 @@
 import { getEnv } from '../lib/env.ts'
 import { getLogger } from '../lib/log.ts'
 import type { Locale } from '../lib/locale.ts'
+import { createTtlCache } from '../lib/ttl-cache.ts'
 
 export interface TmdbTranslation {
   iso_639_1: string
@@ -318,8 +319,21 @@ export async function fetchMovieListPage(
   }
 }
 
+/**
+ * Nomes de pessoas já buscados (chave `id:idioma`), só em memória: o título da listagem
+ * (/filmes?cast_id=...) não refaz /person no TMDB a cada página ou visita.
+ */
+const personNames = createTtlCache<string, string>({ max: 2000, ttlMs: 24 * 60 * 60 * 1000 })
+
+export function resetPersonNameCache(): void {
+  personNames.reset()
+}
+
 /** Nome de uma pessoa (ator, diretor...) no idioma pedido. null se não existir ou o TMDB falhar. */
 export async function fetchPersonName(personId: number, locale: Locale): Promise<string | null> {
+  const key = `${personId}:${locale}`
+  const cached = personNames.get(key)
+  if (cached !== undefined) return cached
   try {
     const res = await tmdbGet(`/person/${personId}`, { language: locale })
     if (!res.ok) {
@@ -327,7 +341,10 @@ export async function fetchPersonName(personId: number, locale: Locale): Promise
       return null
     }
     const body = (await res.json()) as { name?: string }
-    return typeof body?.name === 'string' && body.name.trim() ? body.name.trim() : null
+    const name = typeof body?.name === 'string' && body.name.trim() ? body.name.trim() : null
+    // Só guarda nomes encontrados: uma falha passageira do TMDB não fica presa no cache.
+    if (name) personNames.set(key, name)
+    return name
   }
   catch (error) {
     getLogger().warn('tmdb_person_unavailable', { personId, error })
