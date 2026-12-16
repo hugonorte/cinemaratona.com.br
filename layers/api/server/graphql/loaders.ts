@@ -1,8 +1,8 @@
 import DataLoader from 'dataloader'
 import type { friendRecommendations, friendships, UserRow } from '../db/schema.ts'
 import type { Locale } from '../lib/locale.ts'
-import { genresForMovies, getMoviesProvidersBr, listGenres, loadMovies } from '../services/movie.service.ts'
-import type { ProvidersBrView } from '../services/movie.mapping.ts'
+import { genresForMovies, getMoviesCredits, getMoviesProvidersBr, listGenres, loadMovies } from '../services/movie.service.ts'
+import type { CreditsView, ProvidersBrView } from '../services/movie.mapping.ts'
 import type { GenreView, MovieView } from '../services/movie.service.ts'
 import {
   followedAmong,
@@ -38,6 +38,11 @@ export function createLoaders(opts: { ip: string, viewerId?: string | null } = {
     /** Streamings do Brasil por filme: uma consulta ao MySQL para a página inteira. */
     providersBrByMovie: new DataLoader<number, ProvidersBrView | null>(async (ids) => {
       const map = await getMoviesProvidersBr(ids, opts)
+      return ids.map(id => map.get(id) ?? null)
+    }),
+    /** Créditos (direção e elenco) por filme: uma consulta ao MySQL para a lista inteira. */
+    creditsByMovie: new DataLoader<number, CreditsView | null>(async (ids) => {
+      const map = await getMoviesCredits(ids, opts)
       return ids.map(id => map.get(id) ?? null)
     }),
     /** Nomes dos gêneros por idioma (todos de uma vez; para as listas da home). */

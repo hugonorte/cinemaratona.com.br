@@ -1,6 +1,4 @@
 import { toGraphqlLocale } from '../../lib/locale.ts'
-import { getMovieCredits } from '../../services/movie.service.ts'
-import { AppError } from '../errors.ts'
 import { isInList, listMovies, listMoviesPage, markMovie, unmarkMovie } from '../../services/watch.service.ts'
 import { requireViewer } from '../context.ts'
 import type { Resolvers } from '../generated/resolvers-types.ts'
@@ -98,19 +96,14 @@ export const movieResolvers: Resolvers = {
     backdrop_path: m => m.backdropPath,
     created_at: m => m.createdAt.toISOString(),
     updated_at: m => m.updatedAt.toISOString(),
-    // Elenco: a página do filme segue sem ele se o TMDB falhar ou o rate limit estourar.
+    // Elenco: a página do filme segue sem ele se o TMDB falhar ou o rate limit estourar (o
+    // loader devolve null nesses casos). Uma consulta ao MySQL para a lista inteira.
     credits: async (m, _a, ctx) => {
-      try {
-        const credits = await getMovieCredits(m.tmdbId, ctx)
-        if (!credits) return null
-        return {
-          directors: credits.directors.map(d => ({ id: String(d.id), name: d.name })),
-          cast: credits.cast.map(c => ({ id: String(c.id), name: c.name, character: c.character, profile_path: c.profilePath })),
-        }
-      }
-      catch (error) {
-        if (error instanceof AppError && error.code === 'RATE_LIMITED') return null
-        throw error
+      const credits = await ctx.loaders.creditsByMovie.load(m.tmdbId)
+      if (!credits) return null
+      return {
+        directors: credits.directors.map(d => ({ id: String(d.id), name: d.name })),
+        cast: credits.cast.map(c => ({ id: String(c.id), name: c.name, character: c.character, profile_path: c.profilePath })),
       }
     },
     streaming_br: async (m, _a, ctx) => {

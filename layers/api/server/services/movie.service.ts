@@ -345,13 +345,53 @@ export async function getMovieCredits(tmdbId: number, opts: { ip: string }): Pro
   const [row] = await getDb().select({ creditsJson: movies.creditsJson }).from(movies).where(eq(movies.tmdbId, tmdbId)).limit(1)
   if (!row) return null
   if (row.creditsJson !== null) return parseCredits(row.creditsJson)
+  return fetchAndStoreCredits(tmdbId, opts)
+}
 
+/** `/movie/{id}/credits` no TMDB (conta no rate limit tmdbFetchIp) e grava em `credits_json`. */
+async function fetchAndStoreCredits(tmdbId: number, opts: { ip: string }): Promise<CreditsView | null> {
   await enforceRateLimit('tmdbFetchIp', opts.ip)
   const credits = await fetchCredits(tmdbId)
   if (!credits) return null
   const view = buildCredits(credits)
   await getDb().update(movies).set({ creditsJson: JSON.stringify(view) }).where(eq(movies.tmdbId, tmdbId))
   return view
+}
+
+const CREDITS_FETCH_CONCURRENCY = 3
+
+/**
+ * Créditos de vários filmes (DataLoader): UMA consulta ao MySQL para a lista inteira. Só os
+ * filmes com `credits_json` NULL vão ao TMDB (no máximo 3 ao mesmo tempo) e são gravados.
+ * Por filme, como no resolver: rate limit estourado → null; outro erro → o Error daquele filme.
+ */
+export async function getMoviesCredits(ids: readonly number[], opts: { ip: string }): Promise<Map<number, CreditsView | null | Error>> {
+  const result = new Map<number, CreditsView | null | Error>()
+  const unique = [...new Set(ids)]
+  if (unique.length === 0) return result
+  const rows = await getDb()
+    .select({ id: movies.tmdbId, creditsJson: movies.creditsJson })
+    .from(movies)
+    .where(inArray(movies.tmdbId, unique))
+  const missing: number[] = []
+  for (const row of rows) {
+    if (row.creditsJson === null) missing.push(row.id)
+    else result.set(row.id, parseCredits(row.creditsJson))
+  }
+  let next = 0
+  const worker = async () => {
+    while (next < missing.length) {
+      const id = missing[next++]!
+      try {
+        result.set(id, await fetchAndStoreCredits(id, opts))
+      }
+      catch (error) {
+        result.set(id, error instanceof AppError && error.code === 'RATE_LIMITED' ? null : error as Error)
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(CREDITS_FETCH_CONCURRENCY, missing.length) }, worker))
+  return result
 }
 
 function parseProvidersBr(json: string): ProvidersBrView | null {

@@ -1,5 +1,6 @@
 import { readdirSync } from 'node:fs'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { LIMITS, enforceRateLimit } from '../../server/lib/ratelimit.ts'
 import { getRedis, rkey } from '../../server/lib/redis.ts'
 import { setQueryListener } from '../../server/db/client.ts'
 import { TestClient, loggedInClient, registerUser } from '../helpers/app.ts'
@@ -315,5 +316,78 @@ describe('lista de 50 filmes (seção 8.7)', () => {
     expect(tmdb().requests).toHaveLength(0)
     expect(queries.filter(q => q.includes('`movie_translations`'))).toHaveLength(1)
     expect(queries.filter(q => q.includes('`movie_genres`'))).toHaveLength(1)
+  })
+
+  // ALTO-2: credits fazia 1 SELECT por filme (até 500 por lista, × aliases) no pool de 5 conexões.
+  const creditsQueries = (queries: string[]) =>
+    queries.filter(q => /^select .*`credits_json`.* from `movies`/.test(q) && !q.includes('`movie_translations`'))
+
+  async function listWithCredits(count: number, firstId: number, ip: string) {
+    const owner = new TestClient(undefined, ip)
+    const user = await registerUser(owner)
+    await owner.gql('mutation($e: String!, $p: String!) { login(email: $e, password: $p) { access_token } }', { e: user.email, p: user.password })
+    for (let i = 0; i < count; i++) {
+      const r = await owner.gql('mutation($i: GeneralMovieInput!) { markMovieAsWatched(input: $i) { movie_id } }', { i: { movie_id_from_api: String(firstId + i) } })
+      expect(r.body.errors).toBeUndefined()
+    }
+    return user
+  }
+
+  const WATCHED_WITH_CREDITS = `query($u: ID!) {
+    watchedMoviesByUser(user_id: $u) { movies { movie_id_from_api credits { directors { id } cast { id name } } } }
+  }`
+
+  it('credits da lista inteira: uma consulta ao MySQL e zero requisições ao TMDB', async () => {
+    const user = await listWithCredits(20, 2200, '192.0.2.78')
+    tmdb().reset()
+    const queries: string[] = []
+    setQueryListener(sql => queries.push(sql))
+    try {
+      const res = await new TestClient().gql(WATCHED_WITH_CREDITS, { u: user.id })
+      expect(res.body.errors).toBeUndefined()
+      const movies = res.body.data.watchedMoviesByUser.movies as Array<{ movie_id_from_api: string, credits: { cast: unknown[] } | null }>
+      expect(movies).toHaveLength(20)
+      expect(movies.every(m => m.credits !== null && m.credits.cast.length > 0)).toBe(true)
+    }
+    finally {
+      setQueryListener(null)
+    }
+    expect(tmdb().requests).toHaveLength(0)
+    expect(creditsQueries(queries)).toHaveLength(1)
+  })
+
+  it('credits na lista: só os filmes sem créditos gravados vão ao TMDB, e são gravados', async () => {
+    const user = await listWithCredits(6, 2240, '192.0.2.79')
+    await (await testDb()).query('UPDATE movies SET credits_json = NULL WHERE tmdb_id IN (2241, 2243)')
+    tmdb().reset()
+    const queries: string[] = []
+    setQueryListener(sql => queries.push(sql))
+    try {
+      const res = await new TestClient().gql(WATCHED_WITH_CREDITS, { u: user.id })
+      expect(res.body.errors).toBeUndefined()
+      const byId = new Map((res.body.data.watchedMoviesByUser.movies as Array<{ movie_id_from_api: string, credits: unknown }>).map(m => [m.movie_id_from_api, m.credits]))
+      expect(byId.get('2241')).toMatchObject({ directors: [{ id: '22418' }] })
+      expect(byId.get('2243')).toMatchObject({ directors: [{ id: '22438' }] })
+    }
+    finally {
+      setQueryListener(null)
+    }
+    expect(tmdb().requests.map(r => r.path).sort()).toEqual(['/movie/2241/credits', '/movie/2243/credits'])
+    expect(creditsQueries(queries)).toHaveLength(1)
+    expect(await count('movies', 'tmdb_id IN (2241, 2243) AND credits_json IS NOT NULL')).toBe(2)
+  })
+
+  it('credits na lista com o rate limit do TMDB estourado: null só nos filmes sem créditos, sem erro', async () => {
+    const user = await listWithCredits(4, 2260, '192.0.2.80')
+    await (await testDb()).query('UPDATE movies SET credits_json = NULL WHERE tmdb_id = 2261')
+    const ip = '192.0.2.81'
+    for (let i = 0; i < LIMITS.tmdbFetchIp.tokens; i++) await enforceRateLimit('tmdbFetchIp', ip)
+    tmdb().reset()
+    const res = await new TestClient(undefined, ip).gql(WATCHED_WITH_CREDITS, { u: user.id })
+    expect(res.body.errors).toBeUndefined()
+    const byId = new Map((res.body.data.watchedMoviesByUser.movies as Array<{ movie_id_from_api: string, credits: unknown }>).map(m => [m.movie_id_from_api, m.credits]))
+    expect(byId.get('2261')).toBeNull()
+    expect(byId.get('2260')).toMatchObject({ directors: [{ id: '22608' }] })
+    expect(tmdb().requests).toHaveLength(0)
   })
 })
