@@ -1,6 +1,7 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { closeDb } from '../../server/db/client.ts'
 import { resetEnv } from '../../server/lib/env.ts'
+import { HEALTH_CACHE_MS, resetHealthCache } from '../../server/lib/health-cache.ts'
 import { uuidv7 } from '../../server/lib/ids.ts'
 import { Q, TestClient, registerUser } from '../helpers/app.ts'
 import { useIntegrationLifecycle } from '../helpers/lifecycle.ts'
@@ -136,6 +137,9 @@ describe('logs (seção 10.3)', () => {
 })
 
 describe('health check /up (seção 10.4)', () => {
+  // O deep check guarda o resultado por alguns segundos: cada teste começa sem cache.
+  beforeEach(() => resetHealthCache())
+
   it('GET /up → {"status":"ok"}', async () => {
     const res = await new TestClient().request('/up')
     expect(res.status).toBe(200)
@@ -158,6 +162,40 @@ describe('health check /up (seção 10.4)', () => {
     }
     finally {
       restore()
+      vi.restoreAllMocks()
+    }
+  })
+
+  it('GET /up?deep=1 reaproveita o resultado recente (flood não chega ao MySQL/Redis)', async () => {
+    const first = await new TestClient().request('/up?deep=1')
+    expect(first.status).toBe(200)
+    // Redis "cai" logo depois: dentro da janela, a resposta ainda vem do resultado guardado.
+    const restore = withEnv({ REDIS_REST_URL: 'http://127.0.0.1:9' })
+    try {
+      const second = await new TestClient().request('/up?deep=1')
+      expect(second.status).toBe(200)
+      expect(await second.json()).toEqual({ status: 'ok', checks: { mysql: 'ok', redis: 'ok' } })
+      expect(second.headers.get('cache-control')).toContain('no-store')
+    }
+    finally {
+      restore()
+    }
+  })
+
+  it('GET /up?deep=1 verifica de novo depois da janela', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    const restoreEnv = { fn: () => {} }
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    try {
+      expect((await new TestClient().request('/up?deep=1')).status).toBe(200)
+      restoreEnv.fn = withEnv({ REDIS_REST_URL: 'http://127.0.0.1:9' })
+      vi.setSystemTime(Date.now() + HEALTH_CACHE_MS)
+      const res = await new TestClient().request('/up?deep=1')
+      expect(res.status).toBe(503)
+    }
+    finally {
+      restoreEnv.fn()
+      vi.useRealTimers()
       vi.restoreAllMocks()
     }
   })
