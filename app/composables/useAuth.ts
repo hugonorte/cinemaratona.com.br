@@ -24,6 +24,12 @@ function firstErrorCode(errors: { extensions?: { code?: string } }[]): string {
 export function useAuth() {
   const user = useState<AuthUser | null>('auth:user', () => null)
   const gql = useGraphql()
+  // Estado do usuário em outros composables (mesmas chaves de useWatchlist e useFavorites).
+  // No logout volta aos valores iniciais: clearNuxtState deixaria `undefined` e quebraria os
+  // cards ainda na tela (watchlist.isSaved → ids.value.includes).
+  const watchlistIds = useState<string[]>('watchlist:ids', () => [])
+  const watchlistLoaded = useState('watchlist:loaded', () => false)
+  const favoritesByMovie = useState<Record<string, boolean>>('favorites:byMovie', () => ({}))
 
   const isAuthenticated = computed(() => user.value !== null)
 
@@ -72,7 +78,9 @@ export function useAuth() {
   async function logout(): Promise<void> {
     await gql(`mutation Logout { logout }`)
     user.value = null
-    clearNuxtState(['watchlist:ids', 'watchlist:loaded', 'favorites:byMovie'])
+    watchlistIds.value = []
+    watchlistLoaded.value = false
+    favoritesByMovie.value = {}
     // Estado do usuário nas páginas de filme (useAsyncData).
     clearNuxtData(key => key.startsWith('movie-user:'))
   }

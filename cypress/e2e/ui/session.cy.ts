@@ -115,6 +115,19 @@ describe('UI: sessão', () => {
     })
   })
 
+  it('logout numa página com cards de filme não quebra (estado da watchlist volta a vazio)', () => {
+    cy.seedUser().then((user) => {
+      cy.login(user.email, user.password)
+      cy.visit('/', { onBeforeLoad: win => cy.spy(win.console, 'error').as('consoleError') })
+      cy.hydrated()
+      cy.get('#em-alta [data-cy=movie-card-link]').should('have.length.greaterThan', 0)
+      cy.get('[data-cy=account-menu]').click()
+      cy.get('[data-cy=logout]').click()
+      cy.location('pathname').should('eq', '/login')
+      cy.get('@consoleError').should('not.have.been.called')
+    })
+  })
+
   it('logout encerra a sessão', () => {
     cy.seedUser().then((user) => {
       cy.login(user.email, user.password)
