@@ -60,6 +60,10 @@
       "esbuild",
       "workerd",
       "@parcel/watcher"
-    ]
+    ],
+    "overrides": {
+      "node-forge": "^1.4.5",
+      "ws@^8.0.0": "^8.23.2"
+    }
   }
 }
