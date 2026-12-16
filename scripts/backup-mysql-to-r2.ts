@@ -10,7 +10,7 @@
  */
 import { spawn } from 'node:child_process'
 import { createWriteStream } from 'node:fs'
-import { mkdir } from 'node:fs/promises'
+import { chmod, mkdir } from 'node:fs/promises'
 import { pipeline } from 'node:stream/promises'
 import { createGzip } from 'node:zlib'
 
@@ -24,7 +24,10 @@ const stamp = new Date().toISOString()
 const key = `mysql/${stamp.slice(0, 10)}/${stamp.slice(11, 13)}${stamp.slice(14, 16)}.sql.gz`
 const localFile = `backups/${key.replaceAll('/', '_')}`
 
-await mkdir('backups', { recursive: true })
+// O dump tem e-mails e hashes de senha: em hospedagem compartilhada, só o dono lê a pasta e o
+// arquivo. O chmod cobre a pasta que já existia (o `mode` do mkdir só vale na criação).
+await mkdir('backups', { recursive: true, mode: 0o700 })
+await chmod('backups', 0o700)
 const dump = spawn('mysqldump', [
   '--single-transaction',
   '--routines=false',
@@ -38,7 +41,7 @@ const dump = spawn('mysqldump', [
   env: { ...process.env, MYSQL_PWD: decodeURIComponent(db.password) },
   stdio: ['ignore', 'pipe', 'inherit'],
 })
-await pipeline(dump.stdout, createGzip(), createWriteStream(localFile))
+await pipeline(dump.stdout, createGzip(), createWriteStream(localFile, { mode: 0o600 }))
 console.log(`Dump gerado: ${localFile} (chave de destino no R2: ${key})`)
 
 console.error(
