@@ -21,6 +21,39 @@ describe('redact', () => {
     expect(input.password).toBe('p')
   })
 
+  it('remove campos sensíveis em camelCase, snake_case e kebab-case (tipos internos usam camelCase)', () => {
+    const input = {
+      user: { id: 'u1', passwordHash: '$2a$12$hash', PASSWORD_HASH: 'h2' },
+      pair: { accessToken: 'jwt.a', refreshToken: 'jwt.r', expiresIn: 900 },
+      'refresh-token': 'jwt.k',
+    }
+    const out = redact(input) as any
+    expect(out.user).toEqual({ id: 'u1', passwordHash: '[REDACTED]', PASSWORD_HASH: '[REDACTED]' })
+    expect(out.pair).toEqual({ accessToken: '[REDACTED]', refreshToken: '[REDACTED]', expiresIn: 900 })
+    expect(out['refresh-token']).toBe('[REDACTED]')
+  })
+
+  it('remove segredos genéricos e as variáveis de ambiente secretas', () => {
+    const input = {
+      token: 't', secret: 's', apiKey: 'k', api_key: 'k2',
+      env: {
+        JWT_ACCESS_SECRETS: 'a', JWT_REFRESH_SECRETS: 'b', REDIS_REST_TOKEN: 'c',
+        VITE_API_ACCESS_TOKEN: 'd', VITE_API_KEY: 'e', DATABASE_URL: 'mysql://u:senha@h/db',
+        UPSTASH_REDIS_REST_TOKEN: 'f', LOG_LEVEL: 'info',
+      },
+    }
+    const out = redact(input) as any
+    for (const k of ['token', 'secret', 'apiKey', 'api_key']) expect(out[k]).toBe('[REDACTED]')
+    expect(out.env.LOG_LEVEL).toBe('info')
+    const { LOG_LEVEL: _, ...secrets } = out.env
+    expect(Object.values(secrets).every(v => v === '[REDACTED]')).toBe(true)
+  })
+
+  it('não redige campos comuns que só se parecem com os sensíveis', () => {
+    const out = redact({ tokens: 5, emailVerified: true, operationName: 'login', userId: 'u1' }) as any
+    expect(out).toEqual({ tokens: 5, emailVerified: true, operationName: 'login', userId: 'u1' })
+  })
+
   it('remove os parâmetros de SQL das mensagens de erro do driver (podem conter e-mail)', () => {
     const err = new Error('Failed query: select * from users where email = ?\nparams: pessoa@example.com')
     const out = redact({ error: err }) as any

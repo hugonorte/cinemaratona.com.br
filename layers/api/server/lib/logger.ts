@@ -6,16 +6,35 @@ export type LogLevel = 'debug' | 'info' | 'warn' | 'error'
 
 const LEVELS: Record<LogLevel, number> = { debug: 10, info: 20, warn: 30, error: 40 }
 
+/**
+ * Chaves comparadas já normalizadas (minúsculas, sem `_` e `-`), para cobrir camelCase
+ * (`passwordHash`), snake_case (`password_hash`) e kebab-case (`set-cookie`) com uma só entrada.
+ */
 const SENSITIVE_KEYS = new Set([
   'password',
-  'password_hash',
-  'access_token',
-  'refresh_token',
+  'passwordhash',
+  'accesstoken',
+  'refreshtoken',
+  'token',
+  'secret',
+  'apikey',
   'authorization',
   'cookie',
-  'set-cookie',
+  'setcookie',
   'email',
+  // Variáveis de ambiente secretas (caso o objeto de env seja logado).
+  'jwtaccesssecrets',
+  'jwtrefreshsecrets',
+  'redisresttoken',
+  'upstashredisresttoken',
+  'viteapiaccesstoken',
+  'viteapikey',
+  'databaseurl',
 ])
+
+function normalizeKey(key: string): string {
+  return key.toLowerCase().replace(/[_-]/g, '')
+}
 
 const REDACTED = '[REDACTED]'
 
@@ -38,7 +57,7 @@ export function redact(value: unknown, seen = new WeakSet<object>()): unknown {
   }
   const out: Record<string, unknown> = {}
   for (const [key, v] of Object.entries(value)) {
-    out[key] = SENSITIVE_KEYS.has(key.toLowerCase()) ? REDACTED : redact(v, seen)
+    out[key] = SENSITIVE_KEYS.has(normalizeKey(key)) ? REDACTED : redact(v, seen)
   }
   return out
 }
