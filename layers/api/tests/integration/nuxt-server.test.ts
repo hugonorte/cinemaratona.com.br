@@ -44,6 +44,58 @@ describe('app Nuxt compilado', () => {
     expect(res.headers.get('content-language')).toBe('es-ES')
   })
 
+  describe('headers de segurança (MÉDIO-1)', () => {
+    const SECURITY = {
+      'x-content-type-options': 'nosniff',
+      'x-frame-options': 'DENY',
+      'referrer-policy': 'strict-origin-when-cross-origin',
+    }
+
+    async function headersOf(path: string, init?: RequestInit) {
+      const res = await fetch(path, init)
+      return res.headers
+    }
+
+    it.each(['/login', '/en-US/login', '/up'])('%s: nosniff, sem iframe, referrer e permissions-policy', async (path) => {
+      const h = await headersOf(path)
+      for (const [name, value] of Object.entries(SECURITY)) expect(h.get(name), name).toBe(value)
+      expect(h.get('permissions-policy')).toMatch(/camera=\(\)/)
+      expect(h.get('permissions-policy')).toMatch(/geolocation=\(\)/)
+    })
+
+    it('/api/graphql: headers de segurança somados ao no-store da API', async () => {
+      const h = await headersOf('/api/graphql', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-requested-with': 'cinemaratona' },
+        body: JSON.stringify({ query: '{ __typename }' }),
+      })
+      for (const [name, value] of Object.entries(SECURITY)) expect(h.get(name), name).toBe(value)
+      expect(h.get('cache-control')).toContain('no-store')
+    })
+
+    it('CSP só em modo de observação (Report-Only): libera o próprio site, Google Fonts e imagens do TMDB', async () => {
+      const h = await headersOf('/login')
+      expect(h.get('content-security-policy')).toBeNull()
+      const csp = h.get('content-security-policy-report-only') ?? ''
+      const directives = Object.fromEntries(csp.split(';').map(d => d.trim()).filter(Boolean).map((d) => {
+        const [name, ...values] = d.split(/\s+/)
+        return [name!, values]
+      }))
+      expect(directives['default-src']).toEqual(["'self'"])
+      expect(directives['style-src']).toContain('https://fonts.googleapis.com')
+      expect(directives['font-src']).toContain('https://fonts.gstatic.com')
+      expect(directives['img-src']).toContain('https://image.tmdb.org')
+      expect(directives['connect-src']).toEqual(["'self'"])
+      expect(directives['object-src']).toEqual(["'none'"])
+      expect(directives['base-uri']).toEqual(["'self'"])
+      expect(directives['form-action']).toEqual(["'self'"])
+    })
+
+    it('sem HSTS por enquanto (decisão junto com a Cloudflare)', async () => {
+      expect((await headersOf('/login')).get('strict-transport-security')).toBeNull()
+    })
+  })
+
   it('o middleware de sessão está ativo: me anônimo → 401', async () => {
     const res = await fetch('/api/graphql', {
       method: 'POST',
