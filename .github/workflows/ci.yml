@@ -26,9 +26,9 @@ jobs:
           DEV_DB_PASSWORD=$DBPW
           SRH_TOKEN=$SRH
           APP_ORIGIN=http://localhost:3000
-          DATABASE_URL=mysql://cinemaratona:$DBPW@127.0.0.1:3307/cinemaratona
-          TEST_DATABASE_URL=mysql://cinemaratona:$DBPW@127.0.0.1:3307/cinemaratona_test
-          E2E_DATABASE_URL=mysql://cinemaratona:$DBPW@127.0.0.1:3307/cinemaratona_e2e
+          DATABASE_URL=mysql://cinemaratona:$DBPW@127.0.0.1:3306/cinemaratona
+          TEST_DATABASE_URL=mysql://cinemaratona:$DBPW@127.0.0.1:3306/cinemaratona_test
+          E2E_DATABASE_URL=mysql://cinemaratona:$DBPW@127.0.0.1:3306/cinemaratona_e2e
           REDIS_REST_URL=http://127.0.0.1:8079
           REDIS_REST_TOKEN=$SRH
           JWT_ACCESS_SECRETS=ci:$(r)
@@ -74,7 +74,7 @@ jobs:
           DBPW=$(r); SRH=$(r)
           printf '%s\n' \
             "DEV_DB_ROOT_PASSWORD=$(r)" "DEV_DB_PASSWORD=$DBPW" "SRH_TOKEN=$SRH" \
-            "E2E_DATABASE_URL=mysql://cinemaratona:$DBPW@127.0.0.1:3307/cinemaratona_e2e" \
+            "E2E_DATABASE_URL=mysql://cinemaratona:$DBPW@127.0.0.1:3306/cinemaratona_e2e" \
             "REDIS_REST_URL=http://127.0.0.1:8079" "REDIS_REST_TOKEN=$SRH" \
             "JWT_ACCESS_SECRETS=ci:$(r)" "JWT_REFRESH_SECRETS=ci:$(r)" "JWT_AUDIENCE=cinemaratona" > .env
       - run: docker compose up -d --wait mysql redis && docker compose up -d redis-rest tmdb-mock

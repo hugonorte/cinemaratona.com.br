@@ -9,6 +9,7 @@ type Window = `${number} ${'s' | 'm' | 'h'}`
 export const LIMITS = {
   loginEmail: { tokens: 5, window: '15 m' },
   loginIp: { tokens: 20, window: '15 m' },
+  oauthIp: { tokens: 20, window: '15 m' },
   createUserIp: { tokens: 5, window: '1 h' },
   refreshIp: { tokens: 30, window: '5 m' },
   tmdbFetchIp: { tokens: 60, window: '10 m' },

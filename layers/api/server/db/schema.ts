@@ -58,12 +58,25 @@ export const users = mysqlTable('users', {
   username: varchar('username', { length: 30 }).notNull(),
   email: varchar('email', { length: 255 }).notNull(),
   emailVerifiedAt: timestamp('email_verified_at'),
-  passwordHash: varchar('password_hash', { length: 255 }).notNull(),
+  /** NULL em contas criadas exclusivamente via OAuth (ex.: Google). */
+  passwordHash: varchar('password_hash', { length: 255 }),
   locale: varchar('locale', { length: 10 }).notNull().default('pt-BR'),
   ...timestamps,
 }, t => [
   uniqueIndex('users_email_unique').on(t.email),
   uniqueIndex('users_username_unique').on(t.username),
+])
+
+export const userOauthAccounts = mysqlTable('user_oauth_accounts', {
+  id: uuid('id').primaryKey(),
+  userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  provider: varchar('provider', { length: 32 }).notNull(),
+  /** Identificador estável do usuário no provedor (ex.: claim `sub` do Google). */
+  providerAccountId: varchar('provider_account_id', { length: 255 }).notNull(),
+  ...timestamps,
+}, t => [
+  uniqueIndex('user_oauth_accounts_provider_account_unique').on(t.provider, t.providerAccountId),
+  index('user_oauth_accounts_user_id_idx').on(t.userId),
 ])
 
 // ─── Catálogo de filmes (regra de negócio central, seção 0.9) ────────────────
@@ -277,6 +290,7 @@ export const FRIENDSHIP_STATUSES = ['pending', 'accepted', 'blocked'] as const
 export type FriendshipStatus = (typeof FRIENDSHIP_STATUSES)[number]
 
 export type UserRow = typeof users.$inferSelect
+export type UserOauthAccountRow = typeof userOauthAccounts.$inferSelect
 export type MovieRow = typeof movies.$inferSelect
 export type MovieTranslationRow = typeof movieTranslations.$inferSelect
 export type ActivityRow = typeof userActivities.$inferSelect

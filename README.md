@@ -14,7 +14,7 @@ A especificação completa está em [docs/RECONSTRUCAO_BACKEND_NODEJS.md](docs/R
 
 ```bash
 pnpm install
-docker compose up -d          # MariaDB :3307, Redis :6379, proxy REST :8079, mock do TMDB :4010
+docker compose up -d          # MariaDB :3306, Redis :6379, proxy REST :8079, mock do TMDB :4010
 pnpm db:migrate               # aplica as migrations no banco de DATABASE_URL
 pnpm tmdb:genres              # nomes dos gêneros nos três idiomas (3 chamadas ao TMDB)
 pnpm db:seed                  # usuários fictícios: alice@, bruno@, carmen@example.test (senha: senha-dev-123)

@@ -49,6 +49,10 @@ const schema = z.object({
   TMDB_PROVIDERS_TTL_SECONDS: int(86_400),
   /** Validade das listas da home (em alta, preferidos) gravadas no MySQL (padrão: 6 h). */
   TMDB_LISTS_TTL_SECONDS: int(21_600),
+
+  // Google OAuth: só no servidor.
+  ID_CLIENTE_OAUTH: z.string().min(1).optional(),
+  CHAVE_SECRETA_CLIENTE_OAUTH: z.string().min(1).optional(),
 })
 
 type Parsed = z.infer<typeof schema>

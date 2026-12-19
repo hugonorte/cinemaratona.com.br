@@ -49,7 +49,9 @@
     "passwordHint": "At least 8 characters.",
     "registerSubmit": "Create free account",
     "registerTitle": "Create your Cinemaratona account",
-    "loginTitle": "Welcome back!"
+    "loginTitle": "Welcome back!",
+    "continueWithGoogle": "Continue with Google",
+    "or": "or"
   },
   "me": {
     "title": "My account",
@@ -325,7 +327,12 @@
     "NOT_FOUND": "We couldn't find what you were looking for.",
     "FORBIDDEN": "You don't have permission to do that.",
     "TMDB_UNAVAILABLE": "We couldn't get the movie data right now. Please try again.",
-    "INTERNAL_SERVER_ERROR": "Something went wrong. Please try again."
+    "INTERNAL_SERVER_ERROR": "Something went wrong. Please try again.",
+    "oauth_cancelled": "Google sign-in was cancelled.",
+    "oauth_email_exists": "An account with this email already exists. Please sign in with your password.",
+    "oauth_invalid_state": "Sign-in session expired. Please try again.",
+    "oauth_not_configured": "Google sign-in is currently unavailable.",
+    "oauth_failed": "Could not sign in with Google. Please try again."
   },
   "friends": {
     "search": {

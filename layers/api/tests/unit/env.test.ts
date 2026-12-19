@@ -55,4 +55,20 @@ describe('parseEnv', () => {
   it('falha com segredo JWT curto', () => {
     expect(() => parseEnv({ ...base(), JWT_ACCESS_SECRETS: 'k1:curto' })).toThrow(/JWT_ACCESS_SECRETS/)
   })
+
+  it('aceita credenciais opcionais do Google OAuth e rejeita valor vazio', () => {
+    const semGoogle = parseEnv(base())
+    expect(semGoogle.ID_CLIENTE_OAUTH).toBeUndefined()
+    expect(semGoogle.CHAVE_SECRETA_CLIENTE_OAUTH).toBeUndefined()
+
+    const comGoogle = parseEnv({
+      ...base(),
+      ID_CLIENTE_OAUTH: 'client-id.apps.googleusercontent.com',
+      CHAVE_SECRETA_CLIENTE_OAUTH: 'secret-value',
+    })
+    expect(comGoogle.ID_CLIENTE_OAUTH).toBe('client-id.apps.googleusercontent.com')
+    expect(comGoogle.CHAVE_SECRETA_CLIENTE_OAUTH).toBe('secret-value')
+
+    expect(() => parseEnv({ ...base(), ID_CLIENTE_OAUTH: '' })).toThrow(/ID_CLIENTE_OAUTH/)
+  })
 })

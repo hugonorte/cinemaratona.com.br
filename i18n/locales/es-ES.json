@@ -49,7 +49,9 @@
     "passwordHint": "Mínimo 8 caracteres.",
     "registerSubmit": "Crear cuenta gratis",
     "registerTitle": "Crea tu cuenta en Cinemaratona",
-    "loginTitle": "¡Bienvenido de nuevo!"
+    "loginTitle": "¡Bienvenido de nuevo!",
+    "continueWithGoogle": "Continuar con Google",
+    "or": "o"
   },
   "me": {
     "title": "Mi cuenta",
@@ -325,7 +327,12 @@
     "NOT_FOUND": "No encontramos lo que buscabas.",
     "FORBIDDEN": "No tienes permiso para hacer esto.",
     "TMDB_UNAVAILABLE": "No pudimos obtener los datos de la película ahora. Inténtalo de nuevo.",
-    "INTERNAL_SERVER_ERROR": "Algo salió mal. Inténtalo de nuevo."
+    "INTERNAL_SERVER_ERROR": "Algo salió mal. Inténtalo de nuevo.",
+    "oauth_cancelled": "Inicio de sesión con Google cancelado.",
+    "oauth_email_exists": "Ya existe una cuenta con este correo. Inicia sesión con tu contraseña.",
+    "oauth_invalid_state": "La sesión de inicio expiró. Inténtalo de nuevo.",
+    "oauth_not_configured": "El inicio de sesión con Google no está disponible en este momento.",
+    "oauth_failed": "No se pudo iniciar sesión con Google. Inténtalo de nuevo."
   },
   "friends": {
     "search": {

@@ -165,7 +165,7 @@ export async function login(input: { email: string, password: string, ip: string
   await enforceRateLimit('loginEmail', await hashIdentifier(email))
 
   const user = await findUserByEmail(email)
-  if (!user) {
+  if (!user || !user.passwordHash) {
     dummyHash ??= hashPassword('dummy-password-for-timing', getEnv().BCRYPT_COST)
     await verifyPassword(input.password, await dummyHash)
     throw unauthenticated(MESSAGES.invalidCredentials)
