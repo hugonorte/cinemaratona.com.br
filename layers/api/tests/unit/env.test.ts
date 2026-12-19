@@ -24,7 +24,7 @@ describe('parseEnv', () => {
       NODE_ENV: 'development',
       DB_POOL_MAX: 5,
       REDIS_PREFIX: 'cr:',
-      JWT_ACCESS_TTL_SECONDS: 900,
+      JWT_ACCESS_TTL_SECONDS: 600,
       JWT_REFRESH_TTL_SECONDS: 2592000,
       BCRYPT_COST: 10,
       LIST_MAX_ITEMS: 200,

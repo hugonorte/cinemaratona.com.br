@@ -31,7 +31,7 @@ const schema = z.object({
   JWT_REFRESH_SECRETS: keyList,
   JWT_ISSUER: z.string().min(1),
   JWT_AUDIENCE: z.string().min(1),
-  JWT_ACCESS_TTL_SECONDS: int(900),
+  JWT_ACCESS_TTL_SECONDS: int(600),
   JWT_REFRESH_TTL_SECONDS: int(2_592_000),
 
   BCRYPT_COST: z.coerce.number().int().min(4).max(15).default(10),
