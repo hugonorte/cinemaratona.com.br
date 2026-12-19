@@ -29,11 +29,6 @@ async function onSuccess(loggedUser: AuthUser) {
 <template>
   <section class="login-page">
     <div class="login-page__card">
-      <BrandLogo :height="22" :link="false" />
-      <h1 class="login-page__title">{{ t('login.title') }}</h1>
-      <p class="login-page__subtitle">
-        {{ mode === 'register' ? t('auth.registerTitle') : t('auth.loginTitle') }}
-      </p>
       <AuthForm v-model:mode="mode" @success="onSuccess" />
     </div>
   </section>
@@ -63,19 +58,6 @@ async function onSuccess(loggedUser: AuthUser) {
     @include mq(sm) {
       padding: 32px 28px;
     }
-  }
-
-  &__title {
-    margin-top: 14px;
-    font-family: $font-heading;
-    font-size: 1.5rem;
-    font-weight: 700;
-  }
-
-  &__subtitle {
-    margin-top: 4px;
-    color: $text-secondary;
-    font-size: 0.9rem;
   }
 }
 </style>

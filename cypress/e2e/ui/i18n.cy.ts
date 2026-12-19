@@ -5,13 +5,18 @@ describe('UI: idiomas', () => {
     cy.clearCookies()
   })
 
-  it('/login, /en-US/login e /es-ES/login mostram os textos no idioma', () => {
+  it('/login, /en-US/login e /es-ES/login mostram os textos no idioma (sem logo, título ou subtítulo no card)', () => {
     cy.visit('/login')
-    cy.get('h1').should('have.text', 'Entrar')
+    cy.title().should('contain', 'Entrar')
+    cy.get('.login-page__card').within(() => {
+      cy.get('h1').should('not.exist')
+      cy.get('.login-page__subtitle').should('not.exist')
+      cy.get('.brand-logo').should('not.exist')
+    })
     cy.visit('/en-US/login')
-    cy.get('h1').should('have.text', 'Sign in')
+    cy.title().should('contain', 'Sign in')
     cy.visit('/es-ES/login')
-    cy.get('h1').should('have.text', 'Iniciar sesión')
+    cy.title().should('contain', 'Iniciar sesión')
   })
 
   it('troca de idioma pelo header (no perfil) persiste em users.locale e vale no próximo login', () => {

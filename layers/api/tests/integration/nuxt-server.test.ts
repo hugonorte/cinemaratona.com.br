@@ -107,10 +107,15 @@ describe('app Nuxt compilado', () => {
     expect(res.status).toBe(401)
   })
 
-  it('SSR com i18n: /en-US/login e /es-ES/login', async () => {
-    // O <h1> tem classe BEM e o atributo data-v do scoped: compara só o texto.
-    expect(await $fetch<string>('/en-US/login')).toMatch(/<h1[^>]*>Sign in<\/h1>/)
-    expect(await $fetch<string>('/es-ES/login')).toMatch(/<h1[^>]*>Iniciar sesión<\/h1>/)
+  it('SSR com i18n: /en-US/login e /es-ES/login (sem logo, título ou subtítulo no card)', async () => {
+    const en = await $fetch<string>('/en-US/login')
+    expect(en).toMatch(/<title[^>]*>Sign in/)
+    expect(en).not.toMatch(/login-page__title|login-page__subtitle/)
+    const card = en.match(/<div class="login-page__card"[\s\S]*?<\/section>/)?.[0] ?? ''
+    expect(card).not.toMatch(/brand-logo/)
+
+    const es = await $fetch<string>('/es-ES/login')
+    expect(es).toMatch(/<title[^>]*>Iniciar sesión/)
   })
 
   it('nenhum arquivo público do build contém TMDB_ACCESS_TOKEN ou TMDB_API_KEY', () => {
