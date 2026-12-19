@@ -15,11 +15,19 @@ export interface GraphqlResult<T> {
   status: number
 }
 
+export const SSR_FORWARDED_HEADERS = [
+  'cookie',
+  'accept-language',
+  'x-forwarded-for',
+  'cf-connecting-ip',
+  'x-origin-verify',
+] as const
+
 export function useGraphql() {
   // $i18n (e não useI18n) para funcionar também em plugins e middlewares, fora de setup().
   const { locale } = useNuxtApp().$i18n
   const forwarded = import.meta.server
-    ? useRequestHeaders(['cookie', 'accept-language', 'x-forwarded-for', 'cf-connecting-ip'])
+    ? useRequestHeaders([...SSR_FORWARDED_HEADERS])
     : {}
 
   return async function gql<T>(query: string, variables: Record<string, unknown> = {}): Promise<GraphqlResult<T>> {
