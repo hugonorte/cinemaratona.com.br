@@ -51,6 +51,7 @@
     "usernameTooShort": "Your name needs at least 3 letters or numbers to create your username.",
     "passwordHint": "At least 8 characters.",
     "registerSubmit": "Create free account",
+    "loginSubmit": "Access my profile",
     "registerTitle": "Create your Cinemaratona account",
     "loginTitle": "Welcome back!",
     "continueWithGoogle": "Continue with Google",

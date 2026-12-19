@@ -165,7 +165,7 @@ async function submit() {
       </p>
 
       <BaseButton type="submit" block size="lg" :loading="pending" class="auth-form__submit" data-cy="login-submit">
-        {{ isRegister ? t('auth.registerSubmit') : t('login.submit') }}
+        {{ isRegister ? t('auth.registerSubmit') : t('auth.loginSubmit') }}
       </BaseButton>
     </form>
 

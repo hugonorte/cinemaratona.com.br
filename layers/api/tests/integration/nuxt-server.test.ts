@@ -108,14 +108,19 @@ describe('app Nuxt compilado', () => {
   })
 
   it('SSR com i18n: /en-US/login e /es-ES/login (sem logo, título ou subtítulo no card)', async () => {
+    const pt = await $fetch<string>('/login')
+    expect(pt).toMatch(/data-cy="login-submit"[^>]*>[\s\S]*?Acessar meu perfil[\s\S]*?<\/button>/)
+
     const en = await $fetch<string>('/en-US/login')
     expect(en).toMatch(/<title[^>]*>Sign in/)
+    expect(en).toMatch(/data-cy="login-submit"[^>]*>[\s\S]*?Access my profile[\s\S]*?<\/button>/)
     expect(en).not.toMatch(/login-page__title|login-page__subtitle/)
     const card = en.match(/<div class="login-page__card"[\s\S]*?<\/section>/)?.[0] ?? ''
     expect(card).not.toMatch(/brand-logo/)
 
     const es = await $fetch<string>('/es-ES/login')
     expect(es).toMatch(/<title[^>]*>Iniciar sesión/)
+    expect(es).toMatch(/data-cy="login-submit"[^>]*>[\s\S]*?Acceder a mi perfil[\s\S]*?<\/button>/)
   })
 
   it('SEO e AEO: títulos otimizados, description dinâmica e noindex em /login', async () => {
