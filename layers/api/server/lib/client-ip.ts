@@ -1,11 +1,9 @@
 /**
- * IP do cliente (seção 7.9): CF-Connecting-IP → primeiro IP de X-Forwarded-For → IP da conexão.
- * Os headers só são confiáveis se a origem aceitar tráfego apenas via Cloudflare.
+ * IP do cliente (seção 7.9): CF-Connecting-IP (protegido por X-Origin-Verify em produção) → IP da conexão.
+ * Não confia em X-Forwarded-For, pois o primeiro valor pode ser forjado pelo cliente.
  */
 export function getClientIp(headers: Headers, remoteAddress: string | undefined): string {
   const cf = headers.get('cf-connecting-ip')?.trim()
   if (cf) return cf
-  const forwarded = headers.get('x-forwarded-for')?.split(',')[0]?.trim()
-  if (forwarded) return forwarded
   return remoteAddress || 'unknown'
 }

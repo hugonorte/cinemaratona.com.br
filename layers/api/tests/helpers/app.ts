@@ -4,6 +4,7 @@
  */
 import { createApp, toWebHandler } from 'h3'
 import graphqlHandler from '../../server/api/graphql.ts'
+import originVerifyMiddleware from '../../server/middleware/00.origin-verify.ts'
 import authMiddleware from '../../server/middleware/auth.ts'
 import upHandler from '../../server/routes/up.get.ts'
 
@@ -11,6 +12,7 @@ export const ORIGIN = 'http://localhost:3000'
 
 export function createTestHandler(): (req: Request) => Promise<Response> {
   const app = createApp()
+  app.use(originVerifyMiddleware)
   app.use(authMiddleware)
   app.use('/api/graphql', graphqlHandler)
   app.use('/up', upHandler)
@@ -60,7 +62,7 @@ export class TestClient {
   async request(path: string, init: RequestInit = {}): Promise<Response> {
     const headers = new Headers(init.headers)
     if (this.jar.size && !headers.has('cookie')) headers.set('cookie', this.cookieHeader())
-    if (!headers.has('x-forwarded-for')) headers.set('x-forwarded-for', this.ip)
+    if (!headers.has('cf-connecting-ip')) headers.set('cf-connecting-ip', this.ip)
     const res = await this.handler(new Request(`${ORIGIN}${path}`, { ...init, headers }))
     for (const raw of res.headers.getSetCookie()) {
       const c = parseSetCookie(raw)

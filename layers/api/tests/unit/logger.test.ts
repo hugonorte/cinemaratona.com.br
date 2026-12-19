@@ -39,11 +39,13 @@ describe('redact', () => {
       env: {
         JWT_ACCESS_SECRETS: 'a', JWT_REFRESH_SECRETS: 'b', REDIS_REST_TOKEN: 'c',
         VITE_API_ACCESS_TOKEN: 'd', VITE_API_KEY: 'e', DATABASE_URL: 'mysql://u:senha@h/db',
-        UPSTASH_REDIS_REST_TOKEN: 'f', LOG_LEVEL: 'info',
+        UPSTASH_REDIS_REST_TOKEN: 'f', ORIGIN_VERIFY_SECRET: 'g', LOG_LEVEL: 'info',
       },
+      headers: { 'X-Origin-Verify': 'segredo-cloudflare' },
     }
     const out = redact(input) as any
     for (const k of ['token', 'secret', 'apiKey', 'api_key']) expect(out[k]).toBe('[REDACTED]')
+    expect(out.headers['X-Origin-Verify']).toBe('[REDACTED]')
     expect(out.env.LOG_LEVEL).toBe('info')
     const { LOG_LEVEL: _, ...secrets } = out.env
     expect(Object.values(secrets).every(v => v === '[REDACTED]')).toBe(true)

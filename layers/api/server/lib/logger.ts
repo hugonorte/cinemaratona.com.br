@@ -30,6 +30,8 @@ const SENSITIVE_KEYS = new Set([
   'viteapiaccesstoken',
   'viteapikey',
   'databaseurl',
+  'originverifysecret',
+  'xoriginverify',
 ])
 
 function normalizeKey(key: string): string {

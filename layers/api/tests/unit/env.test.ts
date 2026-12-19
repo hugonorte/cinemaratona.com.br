@@ -71,4 +71,11 @@ describe('parseEnv', () => {
 
     expect(() => parseEnv({ ...base(), ID_CLIENTE_OAUTH: '' })).toThrow(/ID_CLIENTE_OAUTH/)
   })
+
+  it('aceita ORIGIN_VERIFY_SECRET opcional com 32+ caracteres e rejeita valor curto ou vazio', () => {
+    expect(parseEnv(base()).ORIGIN_VERIFY_SECRET).toBeUndefined()
+    expect(parseEnv({ ...base(), ORIGIN_VERIFY_SECRET: S }).ORIGIN_VERIFY_SECRET).toBe(S)
+    expect(() => parseEnv({ ...base(), ORIGIN_VERIFY_SECRET: '' })).toThrow(/ORIGIN_VERIFY_SECRET/)
+    expect(() => parseEnv({ ...base(), ORIGIN_VERIFY_SECRET: 'curto' })).toThrow(/ORIGIN_VERIFY_SECRET/)
+  })
 })

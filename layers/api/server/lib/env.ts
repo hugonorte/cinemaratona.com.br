@@ -53,6 +53,9 @@ const schema = z.object({
   // Google OAuth: só no servidor.
   ID_CLIENTE_OAUTH: z.string().min(1).optional(),
   CHAVE_SECRETA_CLIENTE_OAUTH: z.string().min(1).optional(),
+
+  // Verificação de origem (Cloudflare Transform Rule → header X-Origin-Verify).
+  ORIGIN_VERIFY_SECRET: z.string().min(32).optional(),
 })
 
 type Parsed = z.infer<typeof schema>

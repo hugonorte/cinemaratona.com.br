@@ -24,9 +24,7 @@ declare module 'h3' {
 
 export function requestIp(event: H3Event): string {
   const headers = new Headers()
-  for (const name of ['cf-connecting-ip', 'x-forwarded-for']) {
-    const value = event.node?.req?.headers[name] ?? event.headers?.get(name)
-    if (typeof value === 'string') headers.set(name, value)
-  }
+  const cf = event.node?.req?.headers['cf-connecting-ip'] ?? event.headers?.get('cf-connecting-ip')
+  if (typeof cf === 'string') headers.set('cf-connecting-ip', cf)
   return getClientIp(headers, event.node?.req?.socket?.remoteAddress)
 }
