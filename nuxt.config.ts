@@ -1,18 +1,15 @@
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from './layers/api/server/lib/locale.ts'
 
 /**
- * CSP em modo de OBSERVAÇÃO (Report-Only): o navegador só aponta violações no console, não
- * bloqueia nada. Origens: o próprio site, Google Fonts e imagens do TMDB. Antes de trocar para
- * `Content-Security-Policy`, conferir o console em produção (o Nuxt usa scripts inline).
- * `frame-ancestors` é ignorado em Report-Only: o X-Frame-Options cobre o iframe.
+ * CSP em modo enforcing: libera o próprio site, Google Fonts, imagens do TMDB e Cloudflare Web Analytics.
  */
-const CSP_REPORT_ONLY = [
+const CSP = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
+  "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' data: https://image.tmdb.org",
-  "connect-src 'self'",
+  "connect-src 'self' https://cloudflareinsights.com",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -25,8 +22,8 @@ const SECURITY_HEADERS = {
   'x-frame-options': 'DENY',
   'referrer-policy': 'strict-origin-when-cross-origin',
   'permissions-policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
-  'content-security-policy-report-only': CSP_REPORT_ONLY,
-  // HSTS fica para a configuração da Cloudflare (decisão pendente).
+  'content-security-policy': CSP,
+  // HSTS é gerenciado na Cloudflare (SSL/TLS → Edge Certificates → HSTS).
 }
 
 // App Nuxt único: frontend em app/ e API GraphQL na camada layers/api (registrada

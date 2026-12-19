@@ -73,22 +73,24 @@ describe('app Nuxt compilado', () => {
       expect(h.get('cache-control')).toContain('no-store')
     })
 
-    it('CSP só em modo de observação (Report-Only): libera o próprio site, Google Fonts e imagens do TMDB', async () => {
+    it('CSP em modo enforcing: libera o próprio site, Google Fonts, imagens do TMDB e Cloudflare Insights', async () => {
       const h = await headersOf('/login')
-      expect(h.get('content-security-policy')).toBeNull()
-      const csp = h.get('content-security-policy-report-only') ?? ''
+      expect(h.get('content-security-policy-report-only')).toBeNull()
+      const csp = h.get('content-security-policy') ?? ''
       const directives = Object.fromEntries(csp.split(';').map(d => d.trim()).filter(Boolean).map((d) => {
         const [name, ...values] = d.split(/\s+/)
         return [name!, values]
       }))
       expect(directives['default-src']).toEqual(["'self'"])
+      expect(directives['script-src']).toContain('https://static.cloudflareinsights.com')
       expect(directives['style-src']).toContain('https://fonts.googleapis.com')
       expect(directives['font-src']).toContain('https://fonts.gstatic.com')
       expect(directives['img-src']).toContain('https://image.tmdb.org')
-      expect(directives['connect-src']).toEqual(["'self'"])
+      expect(directives['connect-src']).toEqual(["'self'", 'https://cloudflareinsights.com'])
       expect(directives['object-src']).toEqual(["'none'"])
       expect(directives['base-uri']).toEqual(["'self'"])
       expect(directives['form-action']).toEqual(["'self'"])
+      expect(directives['frame-ancestors']).toEqual(["'none'"])
     })
 
     it('sem HSTS por enquanto (decisão junto com a Cloudflare)', async () => {
