@@ -110,6 +110,28 @@ describe('seguir', () => {
     expect(res.body.data.unfollowUser).toEqual({ id: b.user.id, followers_count: 0, followed_by_viewer: false })
     expect((await a.client.gql(M.unfollow, { u: b.user.id })).body.errors).toBeUndefined()
   })
+
+  it('bloqueio em qualquer direção impede followUser (FORBIDDEN)', async () => {
+    const x = await loggedInClient()
+    const y = await loggedInClient()
+    const db = await testDb()
+    const now = new Date()
+
+    // Y bloqueia X → X não pode seguir Y.
+    await db.query(
+      'INSERT INTO friendships (id, user_id, friend_id, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)',
+      ['0193b3c2-0000-7000-8000-00000000b101', y.user.id, x.user.id, 'blocked', now, now],
+    )
+    const blockedByTarget = await x.client.gql(M.follow, { u: y.user.id })
+    expect(blockedByTarget.status).toBe(403)
+    expect(blockedByTarget.body.errors![0]!.extensions!.code).toBe('FORBIDDEN')
+    expect(await count('friendships', 'user_id = ? AND friend_id = ?', [x.user.id, y.user.id])).toBe(0)
+
+    // Y também não pode seguir X (bloqueio na própria direção).
+    const blockedBySelf = await y.client.gql(M.follow, { u: x.user.id })
+    expect(blockedBySelf.status).toBe(403)
+    expect(blockedBySelf.body.errors![0]!.extensions!.code).toBe('FORBIDDEN')
+  })
 })
 
 describe('favoritos', () => {

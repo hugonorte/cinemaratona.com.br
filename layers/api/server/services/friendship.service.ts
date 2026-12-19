@@ -101,13 +101,16 @@ export async function followedAmong(followerId: string, targetIds: readonly stri
  */
 export async function follow(followerId: string, targetId: string): Promise<boolean> {
   const db = getDb()
-  const [existing] = await db
-    .select({ status: friendships.status })
+  const rows = await db
+    .select({ userId: friendships.userId, status: friendships.status })
     .from(friendships)
-    .where(and(eq(friendships.userId, followerId), eq(friendships.friendId, targetId)))
-    .limit(1)
-  if (existing?.status === 'accepted') return false
-  if (existing?.status === 'blocked') throw forbidden(MESSAGES.followBlocked)
+    .where(or(
+      and(eq(friendships.userId, followerId), eq(friendships.friendId, targetId)),
+      and(eq(friendships.userId, targetId), eq(friendships.friendId, followerId)),
+    ))
+    .limit(2)
+  if (rows.some(r => r.status === 'blocked')) throw forbidden(MESSAGES.followBlocked)
+  if (rows.some(r => r.userId === followerId && r.status === 'accepted')) return false
   const now = new Date()
   await db
     .insert(friendships)
