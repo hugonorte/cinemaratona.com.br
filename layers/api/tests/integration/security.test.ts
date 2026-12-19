@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { closeDb } from '../../server/db/client.ts'
+import { ARMOR_LIMITS } from '../../server/graphql/yoga.ts'
 import { resetEnv } from '../../server/lib/env.ts'
 import { HEALTH_CACHE_MS, resetHealthCache } from '../../server/lib/health-cache.ts'
 import { uuidv7 } from '../../server/lib/ids.ts'
@@ -40,10 +41,15 @@ describe('graphql-armor (seção 10.1)', () => {
     expect(bad.body.data).toBeUndefined()
   })
 
-  it('mais de 15 aliases é rejeitado', async () => {
-    const aliases = Array.from({ length: 16 }, (_, i) => `a${i}: me { id }`).join(' ')
-    const res = await new TestClient().gql(`{ ${aliases} }`)
+  it('mais de 8 aliases é rejeitado e costLimit é 2500', async () => {
+    const okAliases = Array.from({ length: 8 }, (_, i) => `a${i}: __typename`).join(' ')
+    const ok = await new TestClient().gql(`{ ${okAliases} }`)
+    expect(ok.body.errors).toBeUndefined()
+
+    const badAliases = Array.from({ length: 9 }, (_, i) => `a${i}: me { id }`).join(' ')
+    const res = await new TestClient().gql(`{ ${badAliases} }`)
     expect(res.body.errors?.[0]?.message).toMatch(/alias/i)
+    expect(ARMOR_LIMITS.maxCost).toBe(2500)
   })
 
   it('mais de 1.000 tokens é rejeitado', async () => {

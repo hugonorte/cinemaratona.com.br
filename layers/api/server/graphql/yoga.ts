@@ -16,10 +16,10 @@ export const GRAPHQL_ENDPOINT = '/api/graphql'
 /** Limites de segurança das queries (seção 10.1). */
 export const ARMOR_LIMITS = {
   maxDepth: 8,
-  maxAliases: 15,
+  maxAliases: 8,
   maxDirectives: 50,
   maxTokens: 1000,
-  maxCost: 5000,
+  maxCost: 2500,
 } as const
 
 interface ServerContext { event: H3Event }

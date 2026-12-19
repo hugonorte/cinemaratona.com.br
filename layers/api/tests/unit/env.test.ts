@@ -27,7 +27,7 @@ describe('parseEnv', () => {
       JWT_ACCESS_TTL_SECONDS: 900,
       JWT_REFRESH_TTL_SECONDS: 2592000,
       BCRYPT_COST: 10,
-      LIST_MAX_ITEMS: 500,
+      LIST_MAX_ITEMS: 200,
       LOG_LEVEL: 'info',
       TMDB_ACCESS_TOKEN: 'tmdb-token',
       TMDB_BASE_URL: 'https://api.themoviedb.org/3',

@@ -37,7 +37,7 @@ const schema = z.object({
   BCRYPT_COST: z.coerce.number().int().min(4).max(15).default(10),
 
   GRAPHQL_INTROSPECTION: bool.optional(),
-  LIST_MAX_ITEMS: int(500),
+  LIST_MAX_ITEMS: int(200),
   LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
 
   // TMDB (seção 0.8): só no servidor.
