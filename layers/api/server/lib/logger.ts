@@ -29,6 +29,8 @@ const SENSITIVE_KEYS = new Set([
   'upstashredisresttoken',
   'viteapiaccesstoken',
   'viteapikey',
+  'tmdbaccesstoken',
+  'tmdbapikey',
   'databaseurl',
   'originverifysecret',
   'xoriginverify',

@@ -41,8 +41,8 @@ const schema = z.object({
   LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
 
   // TMDB (seção 0.8): só no servidor.
-  VITE_API_ACCESS_TOKEN: z.string().min(1),
-  VITE_API_KEY: z.string().optional(),
+  TMDB_ACCESS_TOKEN: z.string().min(1),
+  TMDB_API_KEY: z.string().optional(),
   TMDB_BASE_URL: z.url().default('https://api.themoviedb.org/3'),
   TMDB_NEGATIVE_CACHE_TTL_SECONDS: int(3600),
   /** Validade dos streamings do Brasil gravados no MySQL (padrão: 24 h). */

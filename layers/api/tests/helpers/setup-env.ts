@@ -23,8 +23,8 @@ Object.assign(process.env, {
   BCRYPT_COST: '4',
   // Nunca chamar a API real do TMDB nos testes. Cada arquivo sobe o próprio mock e troca a URL.
   TMDB_BASE_URL: 'http://127.0.0.1:9',
-  VITE_API_ACCESS_TOKEN: 'test-tmdb-token',
-  VITE_API_KEY: 'test-tmdb-key',
+  TMDB_ACCESS_TOKEN: 'test-tmdb-token',
+  TMDB_API_KEY: 'test-tmdb-key',
   GRAPHQL_INTROSPECTION: 'true',
   LOG_LEVEL: 'error',
 })

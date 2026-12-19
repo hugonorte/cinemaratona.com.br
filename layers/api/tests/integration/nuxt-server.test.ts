@@ -111,14 +111,14 @@ describe('app Nuxt compilado', () => {
     expect(await $fetch<string>('/es-ES/login')).toMatch(/<h1[^>]*>Iniciar sesión<\/h1>/)
   })
 
-  it('nenhum arquivo público do build contém VITE_API_ACCESS_TOKEN ou VITE_API_KEY', () => {
+  it('nenhum arquivo público do build contém TMDB_ACCESS_TOKEN ou TMDB_API_KEY', () => {
     const ctx = useTestContext()
     // O @nuxt/test-utils compila em <buildDir>/output (equivalente ao .output de `pnpm build`).
     const outputDir = ctx.nuxt!.options.nitro.output?.dir ?? join(ctx.nuxt!.options.buildDir, 'output')
     const publicDir = join(outputDir, 'public')
     const envFile = new URL('../../../../.env', import.meta.url)
     const real = parseEnv(readFileSync(envFile, 'utf8'))
-    const secrets = [real.VITE_API_ACCESS_TOKEN, real.VITE_API_KEY].filter((v): v is string => Boolean(v && v.length >= 8))
+    const secrets = [real.TMDB_ACCESS_TOKEN, real.TMDB_API_KEY].filter((v): v is string => Boolean(v && v.length >= 8))
     expect(secrets.length, 'as duas chaves precisam existir no .env para o teste ser útil').toBe(2)
 
     const files = filesUnder(publicDir)

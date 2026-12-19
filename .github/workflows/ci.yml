@@ -35,8 +35,8 @@ jobs:
           JWT_REFRESH_SECRETS=ci:$(r)
           JWT_ISSUER=http://localhost:3000
           JWT_AUDIENCE=cinemaratona
-          VITE_API_ACCESS_TOKEN=ci-token-$(r)
-          VITE_API_KEY=ci-key-$(r)
+          TMDB_ACCESS_TOKEN=ci-token-$(r)
+          TMDB_API_KEY=ci-key-$(r)
           TMDB_BASE_URL=http://127.0.0.1:4010
           EOF
           sed -i 's/^ *//' .env

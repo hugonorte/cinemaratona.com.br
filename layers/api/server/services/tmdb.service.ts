@@ -90,7 +90,7 @@ async function tmdbGet(path: string, params: Record<string, string>): Promise<Re
 
   const attempt = async () => {
     const res = await fetch(url, {
-      headers: { authorization: `Bearer ${env.VITE_API_ACCESS_TOKEN}`, accept: 'application/json' },
+      headers: { authorization: `Bearer ${env.TMDB_ACCESS_TOKEN}`, accept: 'application/json' },
       signal: AbortSignal.timeout(TMDB_TIMEOUT_MS),
     })
     if (res.status >= 500) throw new RetryableError(`TMDB ${res.status}`)

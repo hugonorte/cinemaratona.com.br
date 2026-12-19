@@ -13,7 +13,7 @@ function base(): Record<string, string> {
     JWT_REFRESH_SECRETS: `r1:${S}y`,
     JWT_ISSUER: 'http://localhost:3000',
     JWT_AUDIENCE: 'cinemaratona',
-    VITE_API_ACCESS_TOKEN: 'tmdb-token',
+    TMDB_ACCESS_TOKEN: 'tmdb-token',
   }
 }
 
@@ -29,6 +29,7 @@ describe('parseEnv', () => {
       BCRYPT_COST: 10,
       LIST_MAX_ITEMS: 500,
       LOG_LEVEL: 'info',
+      TMDB_ACCESS_TOKEN: 'tmdb-token',
       TMDB_BASE_URL: 'https://api.themoviedb.org/3',
       TMDB_NEGATIVE_CACHE_TTL_SECONDS: 3600,
     })

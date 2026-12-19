@@ -38,7 +38,8 @@ describe('redact', () => {
       token: 't', secret: 's', apiKey: 'k', api_key: 'k2',
       env: {
         JWT_ACCESS_SECRETS: 'a', JWT_REFRESH_SECRETS: 'b', REDIS_REST_TOKEN: 'c',
-        VITE_API_ACCESS_TOKEN: 'd', VITE_API_KEY: 'e', DATABASE_URL: 'mysql://u:senha@h/db',
+        VITE_API_ACCESS_TOKEN: 'd', VITE_API_KEY: 'e', TMDB_ACCESS_TOKEN: 'h', TMDB_API_KEY: 'i',
+        DATABASE_URL: 'mysql://u:senha@h/db',
         UPSTASH_REDIS_REST_TOKEN: 'f', ORIGIN_VERIFY_SECRET: 'g', LOG_LEVEL: 'info',
       },
       headers: { 'X-Origin-Verify': 'segredo-cloudflare' },

@@ -1,6 +1,6 @@
 /**
  * Grava os nomes dos gêneros de filme do TMDB nos três idiomas (seção 8.5): 3 chamadas no total.
- * Rode no deploy, depois das migrations. Usa DATABASE_URL, VITE_API_ACCESS_TOKEN e TMDB_BASE_URL.
+ * Rode no deploy, depois das migrations. Usa DATABASE_URL, TMDB_ACCESS_TOKEN e TMDB_BASE_URL.
  *
  *   pnpm tmdb:genres
  */
@@ -9,10 +9,10 @@ import mysql from 'mysql2/promise'
 const LOCALES = ['pt-BR', 'en-US', 'es-ES'] // mesmas constantes de layers/api/server/lib/locale.ts
 
 const url = process.env.DATABASE_URL
-const token = process.env.VITE_API_ACCESS_TOKEN
+const token = process.env.TMDB_ACCESS_TOKEN
 const base = (process.env.TMDB_BASE_URL ?? 'https://api.themoviedb.org/3').replace(/\/$/, '')
 if (!url || !token) {
-  console.error('Defina DATABASE_URL e VITE_API_ACCESS_TOKEN.')
+  console.error('Defina DATABASE_URL e TMDB_ACCESS_TOKEN.')
   process.exit(1)
 }
 
