@@ -1,6 +1,6 @@
 {
   "meta": {
-    "tagline": "Viva histórias. Compartilhe emoções.",
+    "tagline": "Rede social de filmes, listas e avaliações",
     "description": "A rede social para quem ama cinema. Descubra filmes, salve listas, dê notas e conecte-se com outros cinéfilos no Cinemaratona."
   },
   "a11y": {
@@ -34,6 +34,7 @@
   },
   "login": {
     "title": "Entrar",
+    "registerTitle": "Criar conta",
     "email": "E-mail",
     "password": "Senha",
     "submit": "Entrar"
@@ -64,6 +65,11 @@
     }
   },
   "profile": {
+    "seoTitle": {
+      "default": "{name}: filmes, listas e avaliações",
+      "ranking": "Ranking de filmes de {name}",
+      "favorites": "Filmes favoritos de {name}"
+    },
     "follow": "Seguir",
     "following": "Seguindo",
     "followers": "{n} seguidor | {n} seguidores",
@@ -211,13 +217,27 @@
     "savedA11y": "{title} já está na sua lista",
     "emptySection": "Não foi possível carregar os filmes agora. Tente novamente em instantes.",
     "starsLabel": "{n} de {max} estrelas",
-    "rateN": "Dar nota {n} de {max}"
+    "rateN": "Dar nota {n} de {max}",
+    "seoTitle": "{title}: onde assistir, sinopse e elenco"
   },
   "movieList": {
     "notFound": "Listagem não encontrada",
     "unknownName": "(desconhecido)",
     "empty": "Nenhum filme encontrado.",
     "unavailable": "Não foi possível carregar os filmes agora. Tente novamente em instantes.",
+    "seoDescription": "Explore {title}: sinopses, notas, elenco e onde assistir no Cinemaratona.",
+    "seoTitle": {
+      "default": "Catálogo de filmes para assistir",
+      "popular": "Filmes que estão em alta",
+      "topRated": "Melhores filmes avaliados",
+      "nowPlaying": "Lançamentos de filmes",
+      "cast": "Filmes com {name}",
+      "crew": "Filmes dirigidos por {name}",
+      "genre": "Melhores filmes de {name} para assistir",
+      "provider": "Filmes na {name} para assistir",
+      "country": "Filmes produzidos em {name}",
+      "year": "Filmes de {year}"
+    },
     "title": {
       "default": "Filmes",
       "popular": "Filmes que estão em alta",
@@ -358,6 +378,7 @@
   },
   "quickTip": {
     "title": "Dica rápida",
+    "seoTitle": "O que assistir hoje? Filmes por gênero e streaming",
     "subtitle": "Escolha um gênero e um streaming e receba filmes muito bem avaliados para assistir agora.",
     "steps": {
       "label": "Etapas da Dica rápida",

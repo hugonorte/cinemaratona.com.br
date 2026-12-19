@@ -29,10 +29,6 @@ if (status.value === 'success' && !profile.value) {
 
 const loading = computed(() => status.value === 'pending')
 
-useSeoMeta({
-  title: () => (own.value ? t('me.title') : profile.value?.user.name ?? t('nav.profile')),
-})
-
 // Visão do feed na URL (?secao=favoritos), para poder compartilhar e voltar.
 const view = computed<ProfileView>({
   get: () => {
@@ -40,6 +36,20 @@ const view = computed<ProfileView>({
     return (PROFILE_VIEWS as readonly string[]).includes(value) ? value as ProfileView : 'feed'
   },
   set: next => router.replace(profilePath(username.value, next)),
+})
+
+const seoTitle = computed(() => {
+  if (own.value) return t('me.title')
+  const name = profile.value?.user.name
+  if (!name) return t('nav.profile')
+  if (view.value === 'ranking') return t('profile.seoTitle.ranking', { name })
+  if (view.value === 'favoritos') return t('profile.seoTitle.favorites', { name })
+  return t('profile.seoTitle.default', { name })
+})
+
+useSeoMeta({
+  title: () => seoTitle.value,
+  ogTitle: () => `${seoTitle.value} — Cinemaratona`,
 })
 
 // Cada número abre a lista correspondente na área principal (e rola até ela).

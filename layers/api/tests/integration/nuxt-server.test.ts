@@ -118,6 +118,24 @@ describe('app Nuxt compilado', () => {
     expect(es).toMatch(/<title[^>]*>Iniciar sesión/)
   })
 
+  it('SEO e AEO: títulos otimizados, description dinâmica e noindex em /login', async () => {
+    const home = await $fetch<string>('/')
+    expect(home).toMatch(/<title[^>]*>Cinemaratona — Rede social de filmes, listas e avaliações<\/title>/)
+
+    const quickTip = await $fetch<string>('/dica-rapida')
+    expect(quickTip).toMatch(/<title[^>]*>O que assistir hoje\? Filmes por gênero e streaming — Cinemaratona<\/title>/)
+
+    const login = await $fetch<string>('/login')
+    expect(login).toMatch(/<meta[^>]*name="robots"[^>]*content="noindex, nofollow"/)
+
+    const register = await $fetch<string>('/login?cadastro')
+    expect(register).toMatch(/<title[^>]*>Criar conta — Cinemaratona<\/title>/)
+
+    const catalog = await $fetch<string>('/filmes')
+    expect(catalog).toMatch(/<title[^>]*>Catálogo de filmes para assistir — Cinemaratona<\/title>/)
+    expect(catalog).toMatch(/<meta[^>]*name="description"[^>]*content="Explore Catálogo de filmes para assistir:/)
+  })
+
   it('nenhum arquivo público do build contém TMDB_ACCESS_TOKEN ou TMDB_API_KEY', () => {
     const ctx = useTestContext()
     // O @nuxt/test-utils compila em <buildDir>/output (equivalente ao .output de `pnpm build`).

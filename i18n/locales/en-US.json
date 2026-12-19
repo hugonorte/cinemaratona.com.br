@@ -1,6 +1,6 @@
 {
   "meta": {
-    "tagline": "Live stories. Share emotions.",
+    "tagline": "Social network for movies, lists and ratings",
     "description": "The social network for movie lovers. Discover films, save lists, rate movies and connect with other film fans on Cinemaratona."
   },
   "a11y": {
@@ -34,6 +34,7 @@
   },
   "login": {
     "title": "Sign in",
+    "registerTitle": "Create account",
     "email": "Email",
     "password": "Password",
     "submit": "Sign in"
@@ -64,6 +65,11 @@
     }
   },
   "profile": {
+    "seoTitle": {
+      "default": "{name}: movies, lists and ratings",
+      "ranking": "{name}'s movie ranking",
+      "favorites": "{name}'s favorite movies"
+    },
     "follow": "Follow",
     "following": "Following",
     "followers": "{n} follower | {n} followers",
@@ -211,13 +217,27 @@
     "savedA11y": "{title} is already in your watchlist",
     "emptySection": "We couldn't load the movies right now. Please try again shortly.",
     "starsLabel": "{n} out of {max} stars",
-    "rateN": "Rate {n} out of {max}"
+    "rateN": "Rate {n} out of {max}",
+    "seoTitle": "{title}: where to watch, synopsis and cast"
   },
   "movieList": {
     "notFound": "Listing not found",
     "unknownName": "(unknown)",
     "empty": "No movies found.",
     "unavailable": "We couldn't load the movies right now. Please try again shortly.",
+    "seoDescription": "Explore {title}: synopses, ratings, cast and where to watch on Cinemaratona.",
+    "seoTitle": {
+      "default": "Movies to watch",
+      "popular": "Trending movies",
+      "topRated": "Top rated movies",
+      "nowPlaying": "New movie releases",
+      "cast": "Movies with {name}",
+      "crew": "Movies directed by {name}",
+      "genre": "Best {name} movies to watch",
+      "provider": "Movies on {name} to watch",
+      "country": "Movies from {name}",
+      "year": "Movies from {year}"
+    },
     "title": {
       "default": "Movies",
       "popular": "Trending movies",
@@ -358,6 +378,7 @@
   },
   "quickTip": {
     "title": "Quick tip",
+    "seoTitle": "What to watch tonight? Movies by genre and streaming",
     "subtitle": "Pick a genre and a streaming service and get highly rated movies to watch now.",
     "steps": {
       "label": "Quick tip steps",

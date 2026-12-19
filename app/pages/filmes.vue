@@ -10,9 +10,14 @@ const { t } = useI18n()
 
 const filter = computed(() => movieListFilterFromQuery(route.query))
 const list = await useMovieList(filter)
-const { title, chips } = useMovieListTitle(list.criteria)
+const { title, seoTitle, seoDescription, chips } = useMovieListTitle(list.criteria)
 
-useSeoMeta({ title: () => title.value, ogTitle: () => title.value })
+useSeoMeta({
+  title: () => seoTitle.value,
+  ogTitle: () => `${seoTitle.value} — Cinemaratona`,
+  description: () => seoDescription.value,
+  ogDescription: () => seoDescription.value,
+})
 </script>
 
 <template>

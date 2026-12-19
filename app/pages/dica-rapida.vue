@@ -13,7 +13,12 @@ const route = useRoute()
 const localePath = useLocalePath()
 const gql = useGraphql()
 
-useSeoMeta({ title: () => t('quickTip.title'), description: () => t('quickTip.subtitle') })
+useSeoMeta({
+  title: () => t('quickTip.seoTitle'),
+  ogTitle: () => `${t('quickTip.seoTitle')} — Cinemaratona`,
+  description: () => t('quickTip.subtitle'),
+  ogDescription: () => t('quickTip.subtitle'),
+})
 
 const { data: genres, status: genresStatus } = await useAsyncData(
   () => `quick-tip:genres:${locale.value}`,

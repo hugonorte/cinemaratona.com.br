@@ -13,7 +13,10 @@ const route = useRoute()
 const { user } = useAuth()
 const mode = ref<AuthMode>('cadastro' in route.query ? 'register' : 'login')
 
-useSeoMeta({ title: () => t('login.title') })
+useSeoMeta({
+  title: () => (mode.value === 'register' ? t('login.registerTitle') : t('login.title')),
+  robots: 'noindex, nofollow',
+})
 
 // Quem já está logado não precisa desta página.
 if (user.value) await navigateTo(localePath(`/perfil/${user.value.username}`))

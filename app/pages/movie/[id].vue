@@ -37,12 +37,13 @@ onBeforeUnmount(() => (reviewOpen.value = false))
 
 const year = computed(() => releaseYear(movie.value?.release_date))
 const heading = computed(() => (movie.value ? (year.value ? `${movie.value.title} (${year.value})` : movie.value.title) : ''))
+const seoTitle = computed(() => (heading.value ? t('movie.seoTitle', { title: heading.value }) : ''))
 const backdrop = computed(() => tmdbImage(movie.value?.backdrop_path, 'w780'))
 
 useSeoMeta({
-  title: () => heading.value,
+  title: () => seoTitle.value,
   description: () => movie.value?.overview ?? undefined,
-  ogTitle: () => heading.value,
+  ogTitle: () => (seoTitle.value ? `${seoTitle.value} — Cinemaratona` : undefined),
   ogDescription: () => movie.value?.overview ?? undefined,
   ogImage: () => tmdbImage(movie.value?.poster_path, 'w500') ?? undefined,
   ogType: 'video.movie',

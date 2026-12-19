@@ -1,6 +1,6 @@
 {
   "meta": {
-    "tagline": "Vive historias. Comparte emociones.",
+    "tagline": "Red social de películas, listas y valoraciones",
     "description": "La red social para quienes aman el cine. Descubre películas, guarda listas, puntúa y conecta con otros cinéfilos en Cinemaratona."
   },
   "a11y": {
@@ -34,6 +34,7 @@
   },
   "login": {
     "title": "Iniciar sesión",
+    "registerTitle": "Crear cuenta",
     "email": "Correo electrónico",
     "password": "Contraseña",
     "submit": "Entrar"
@@ -64,6 +65,11 @@
     }
   },
   "profile": {
+    "seoTitle": {
+      "default": "{name}: películas, listas y valoraciones",
+      "ranking": "Ranking de películas de {name}",
+      "favorites": "Películas favoritas de {name}"
+    },
     "follow": "Seguir",
     "following": "Siguiendo",
     "followers": "{n} seguidor | {n} seguidores",
@@ -211,13 +217,27 @@
     "savedA11y": "{title} ya está en tu lista",
     "emptySection": "No pudimos cargar las películas ahora. Inténtalo de nuevo en unos instantes.",
     "starsLabel": "{n} de {max} estrellas",
-    "rateN": "Puntuar con {n} de {max}"
+    "rateN": "Puntuar con {n} de {max}",
+    "seoTitle": "{title}: dónde ver, sinopsis y reparto"
   },
   "movieList": {
     "notFound": "Listado no encontrado",
     "unknownName": "(desconocido)",
     "empty": "No se encontraron películas.",
     "unavailable": "No pudimos cargar las películas ahora. Inténtalo de nuevo en unos instantes.",
+    "seoDescription": "Explora {title}: sinopsis, puntuaciones, reparto y dónde ver en Cinemaratona.",
+    "seoTitle": {
+      "default": "Catálogo de películas para ver",
+      "popular": "Películas en tendencia",
+      "topRated": "Películas mejor valoradas",
+      "nowPlaying": "Estrenos de películas",
+      "cast": "Películas con {name}",
+      "crew": "Películas dirigidas por {name}",
+      "genre": "Mejores películas de {name} para ver",
+      "provider": "Películas en {name} para ver",
+      "country": "Películas producidas en {name}",
+      "year": "Películas de {year}"
+    },
     "title": {
       "default": "Películas",
       "popular": "Películas en tendencia",
@@ -358,6 +378,7 @@
   },
   "quickTip": {
     "title": "Recomendación rápida",
+    "seoTitle": "¿Qué ver hoy? Películas por género y streaming",
     "subtitle": "Elige un género y un streaming y recibe películas muy bien valoradas para ver ahora.",
     "steps": {
       "label": "Pasos de la recomendación rápida",

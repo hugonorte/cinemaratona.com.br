@@ -11,7 +11,7 @@ describe('UI: página do filme', () => {
     cy.visit('/movie/2001')
     cy.hydrated()
     cy.get('[data-cy=movie-title]').should('have.text', 'Filme Sintético 2001 (2020)')
-    cy.title().should('eq', 'Filme Sintético 2001 (2020) — Cinemaratona')
+    cy.title().should('eq', 'Filme Sintético 2001 (2020): onde assistir, sinopse e elenco — Cinemaratona')
     cy.get('[data-cy=movie-average]').should('have.text', '5,0').and('have.attr', 'data-tier', 'average')
     cy.get('[data-cy=movie-country]').should('contain', 'Estados Unidos')
     cy.get('[data-cy=movie-originalTitle]').should('have.text', 'Synthetic Movie 2001')
