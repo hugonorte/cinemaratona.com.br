@@ -46,15 +46,26 @@ const seoDescription = computed(() => {
     : t('movie.seoDescriptionDefault', { title: heading.value })
   return formatMetaDescription(lead, movie.value?.overview)
 })
+const baseUrl = String((useRuntimeConfig().public.i18n as { baseUrl?: string } | undefined)?.baseUrl ?? 'https://cinemaratona.com.br').replace(/\/$/, '')
+const defaultOgImage = `${baseUrl}/images/og-default.jpg`
 const backdrop = computed(() => tmdbImage(movie.value?.backdrop_path, 'w780'))
+const movieOgImage = computed(() =>
+  tmdbImage(movie.value?.backdrop_path, 'w1280')
+  ?? tmdbImage(movie.value?.poster_path, 'w500')
+  ?? defaultOgImage,
+)
 
 useSeoMeta({
   title: () => seoTitle.value,
   description: () => seoDescription.value,
   ogTitle: () => (seoTitle.value ? `${seoTitle.value} — Cinemaratona` : undefined),
   ogDescription: () => seoDescription.value,
-  ogImage: () => tmdbImage(movie.value?.poster_path, 'w500') ?? undefined,
+  ogImage: () => movieOgImage.value,
+  ogImageWidth: () => (movie.value?.backdrop_path ? 1280 : movie.value?.poster_path ? 500 : 1200),
+  ogImageHeight: () => (movie.value?.backdrop_path ? 720 : movie.value?.poster_path ? 750 : 630),
+  ogImageAlt: () => heading.value || 'Cinemaratona',
   ogType: 'video.movie',
+  twitterImage: () => movieOgImage.value,
 })
 
 function openReview() {

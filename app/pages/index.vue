@@ -37,7 +37,6 @@ const loading = computed(() => status.value === 'pending')
 useSeoMeta({
   ogTitle: () => `Cinemaratona — ${t('meta.tagline')}`,
   ogDescription: () => t('meta.description'),
-  ogImage: '/images/hero-cinema.jpg',
 })
 </script>
 

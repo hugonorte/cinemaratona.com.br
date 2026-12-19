@@ -17,6 +17,7 @@ useSeoMeta({
   ogTitle: () => `${seoTitle.value} — Cinemaratona`,
   description: () => seoDescription.value,
   ogDescription: () => seoDescription.value,
+  ogImageAlt: () => seoTitle.value,
 })
 </script>
 

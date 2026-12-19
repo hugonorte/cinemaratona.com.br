@@ -55,11 +55,17 @@ const seoDescription = computed(() => {
   return t('profile.seoDescription.default', { name })
 })
 
+const baseUrl = String((useRuntimeConfig().public.i18n as { baseUrl?: string } | undefined)?.baseUrl ?? 'https://cinemaratona.com.br').replace(/\/$/, '')
+const profileOgImage = `${baseUrl}/images/og-profile.jpg`
+
 useSeoMeta({
   title: () => seoTitle.value,
   ogTitle: () => `${seoTitle.value} — Cinemaratona`,
   description: () => seoDescription.value,
   ogDescription: () => seoDescription.value,
+  ogImage: profileOgImage,
+  ogImageAlt: () => seoTitle.value,
+  twitterImage: profileOgImage,
 })
 
 // Cada número abre a lista correspondente na área principal (e rola até ela).

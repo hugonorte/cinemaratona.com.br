@@ -13,11 +13,17 @@ const route = useRoute()
 const localePath = useLocalePath()
 const gql = useGraphql()
 
+const baseUrl = String((useRuntimeConfig().public.i18n as { baseUrl?: string } | undefined)?.baseUrl ?? 'https://cinemaratona.com.br').replace(/\/$/, '')
+const quickTipOgImage = `${baseUrl}/images/og-quick-tip.jpg`
+
 useSeoMeta({
   title: () => t('quickTip.seoTitle'),
   ogTitle: () => `${t('quickTip.seoTitle')} — Cinemaratona`,
   description: () => t('quickTip.seoDescription'),
   ogDescription: () => t('quickTip.seoDescription'),
+  ogImage: quickTipOgImage,
+  ogImageAlt: () => t('quickTip.seoTitle'),
+  twitterImage: quickTipOgImage,
 })
 
 const { data: genres, status: genresStatus } = await useAsyncData(

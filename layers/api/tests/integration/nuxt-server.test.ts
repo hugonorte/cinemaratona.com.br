@@ -163,6 +163,27 @@ describe('app Nuxt compilado', () => {
     expect(sitemapXml).toContain('/filmes</loc>')
   })
 
+  it('Open Graph e Twitter Card: URLs absolutas, dimensões 1200x630, alt e imagens acessíveis', async () => {
+    const home = await $fetch<string>('/')
+    expect(home).toMatch(/<meta[^>]*property="og:site_name"[^>]*content="Cinemaratona"/)
+    expect(home).toMatch(/<meta[^>]*property="og:type"[^>]*content="website"/)
+    expect(home).toMatch(/<meta[^>]*property="og:image"[^>]*content="https:\/\/cinemaratona\.com\.br\/images\/og-default\.jpg"/)
+    expect(home).toMatch(/<meta[^>]*property="og:image:width"[^>]*content="1200"/)
+    expect(home).toMatch(/<meta[^>]*property="og:image:height"[^>]*content="630"/)
+    expect(home).toMatch(/<meta[^>]*property="og:image:type"[^>]*content="image\/jpeg"/)
+    expect(home).toMatch(/<meta[^>]*property="og:image:alt"[^>]*content="Cinemaratona — Rede social de filmes, listas e avaliações"/)
+    expect(home).toMatch(/<meta[^>]*name="twitter:card"[^>]*content="summary_large_image"/)
+    expect(home).toMatch(/<meta[^>]*name="twitter:image"[^>]*content="https:\/\/cinemaratona\.com\.br\/images\/og-default\.jpg"/)
+
+    const quickTip = await $fetch<string>('/dica-rapida')
+    expect(quickTip).toMatch(/<meta[^>]*property="og:image"[^>]*content="https:\/\/cinemaratona\.com\.br\/images\/og-quick-tip\.jpg"/)
+    expect(quickTip).toMatch(/<meta[^>]*name="twitter:image"[^>]*content="https:\/\/cinemaratona\.com\.br\/images\/og-quick-tip\.jpg"/)
+
+    for (const img of ['/images/og-default.jpg', '/images/og-quick-tip.jpg', '/images/og-profile.jpg']) {
+      expect((await fetch(img)).status, img).toBe(200)
+    }
+  })
+
   it('nenhum arquivo público do build contém TMDB_ACCESS_TOKEN ou TMDB_API_KEY', () => {
     const ctx = useTestContext()
     // O @nuxt/test-utils compila em <buildDir>/output (equivalente ao .output de `pnpm build`).
