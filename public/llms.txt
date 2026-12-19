@@ -1,0 +1,24 @@
+# Cinemaratona
+
+> Cinemaratona é uma rede social para cinéfilos descobrir onde assistir filmes no Brasil, ler sinopses, consultar elenco e direção, salvar listas (assistidos, quero assistir, favoritos), montar rankings pessoais e compartilhar avaliações com amigos.
+
+Disponível em Português (`pt-BR`, padrão), Inglês (`/en-US`) e Espanhol (`/es-ES`).
+
+## Páginas principais
+
+- [Página inicial](https://cinemaratona.com.br/): filmes em alta, filmes preferidos dos usuários e resumo da plataforma.
+- [Dica rápida — O que assistir hoje?](https://cinemaratona.com.br/dica-rapida): recomendação interativa de filmes por gênero e serviço de streaming no Brasil.
+- [Catálogo de filmes](https://cinemaratona.com.br/filmes): listagem filtrável por lista, gênero, streaming, ator, diretor, país e ano.
+- [Filmes em alta](https://cinemaratona.com.br/filmes?list=popular): filmes mais populares do momento.
+- [Melhores filmes avaliados](https://cinemaratona.com.br/filmes?list=top_rated): filmes mais bem avaliados.
+- [Lançamentos](https://cinemaratona.com.br/filmes?list=now_playing): estreias recentes.
+
+## Páginas dinâmicas
+
+- Detalhes de filme: `https://cinemaratona.com.br/movie/{tmdb_id}` — onde assistir no Brasil (streamings), sinopse, elenco, direção, gêneros, nota média e filmes relacionados.
+- Perfis públicos: `https://cinemaratona.com.br/perfil/{username}` — histórico de atividades, filmes assistidos, favoritos, avaliações e ranking pessoal (`?secao=ranking`).
+
+## Indexação
+
+- [Sitemap XML](https://cinemaratona.com.br/sitemap.xml)
+- [Robots.txt](https://cinemaratona.com.br/robots.txt)

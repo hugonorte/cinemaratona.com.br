@@ -1,0 +1,53 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /up
+Disallow: /login
+Disallow: /en-US/login
+Disallow: /es-ES/login
+Disallow: /me
+Disallow: /en-US/me
+Disallow: /es-ES/me
+
+# Motores de busca e resposta de IA (AEO)
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /api/
+Disallow: /up
+Disallow: /login
+Disallow: /en-US/login
+Disallow: /es-ES/login
+Disallow: /me
+Disallow: /en-US/me
+Disallow: /es-ES/me
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /api/
+Disallow: /up
+Disallow: /login
+Disallow: /en-US/login
+Disallow: /es-ES/login
+Disallow: /me
+Disallow: /en-US/me
+Disallow: /es-ES/me
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /api/
+Disallow: /up
+Disallow: /login
+Disallow: /en-US/login
+Disallow: /es-ES/login
+Disallow: /me
+Disallow: /en-US/me
+Disallow: /es-ES/me
+
+# Bloqueia raspadores pesados sem retorno de busca
+User-agent: Bytespider
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+Sitemap: https://cinemaratona.com.br/sitemap.xml

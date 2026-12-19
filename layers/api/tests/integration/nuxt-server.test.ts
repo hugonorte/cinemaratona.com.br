@@ -138,6 +138,31 @@ describe('app Nuxt compilado', () => {
     expect(catalog).toMatch(/<meta[^>]*name="description"[^>]*content="Explore Catálogo de filmes para assistir:/)
   })
 
+  it('SEO e AEO: robots.txt, llms.txt e sitemap.xml respondem 200 com conteúdo esperado', async () => {
+    const robots = await fetch('/robots.txt')
+    expect(robots.status).toBe(200)
+    const robotsText = await robots.text()
+    expect(robotsText).toContain('Disallow: /api/')
+    expect(robotsText).toContain('Disallow: /login')
+    expect(robotsText).toContain('User-agent: OAI-SearchBot')
+    expect(robotsText).toContain('Sitemap: https://cinemaratona.com.br/sitemap.xml')
+
+    const llms = await fetch('/llms.txt')
+    expect(llms.status).toBe(200)
+    const llmsText = await llms.text()
+    expect(llmsText).toContain('# Cinemaratona')
+    expect(llmsText).toContain('https://cinemaratona.com.br/sitemap.xml')
+
+    const sitemap = await fetch('/sitemap.xml')
+    expect(sitemap.status).toBe(200)
+    expect(sitemap.headers.get('content-type')).toContain('xml')
+    expect(sitemap.headers.get('cache-control')).toContain('max-age=3600')
+    const sitemapXml = await sitemap.text()
+    expect(sitemapXml).toContain('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">')
+    expect(sitemapXml).toContain('/dica-rapida</loc>')
+    expect(sitemapXml).toContain('/filmes</loc>')
+  })
+
   it('nenhum arquivo público do build contém TMDB_ACCESS_TOKEN ou TMDB_API_KEY', () => {
     const ctx = useTestContext()
     // O @nuxt/test-utils compila em <buildDir>/output (equivalente ao .output de `pnpm build`).
