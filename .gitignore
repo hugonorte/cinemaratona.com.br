@@ -32,3 +32,6 @@ backups/
 .claude/settings.json
 .claude/settings.local.json
 .claude/*.lock
+
+# Backlog local (nunca versionar no GitHub)
+.agents/backlog.local.md
