@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { getEnv } from '../../server/lib/env.ts'
+import { LIMITS } from '../../server/lib/ratelimit.ts'
 import { hashPassword } from '../../server/lib/password.ts'
 import { getRedis, rkey } from '../../server/lib/redis.ts'
 import { verifyAccessToken, verifyRefreshToken } from '../../server/lib/jwt.ts'
@@ -117,14 +118,32 @@ describe('login', () => {
     expect(result.user.id).toBe(user.id)
   })
 
-  it('rate limit dispara na 6ª tentativa para o mesmo e-mail', async () => {
+  it('rate limit dispara na 6ª tentativa para o mesmo (e-mail, IP), mas não bloqueia outro IP', async () => {
     const user = await newUser()
     for (let i = 1; i <= 5; i++) {
-      await expect(login({ email: user.email, password: 'senha-errada-1', ip: `203.0.113.${10 + i}` }))
+      await expect(login({ email: user.email, password: 'senha-errada-1', ip: '203.0.113.10' }))
         .rejects.toMatchObject({ extensions: { code: 'UNAUTHENTICATED' } })
     }
-    // Mesmo com a senha certa e outro IP, a 6ª é bloqueada.
-    await expect(login({ email: user.email, password: 'senha-segura-123', ip: '203.0.113.99' }))
+    // No mesmo IP, a 6ª tentativa é bloqueada mesmo com a senha certa.
+    await expect(login({ email: user.email, password: 'senha-segura-123', ip: '203.0.113.10' }))
+      .rejects.toMatchObject({
+        message: 'Muitas tentativas. Tente novamente mais tarde.',
+        extensions: { code: 'RATE_LIMITED', http: { status: 429 } },
+      })
+    // Em outro IP (usuário legítimo), o login continua funcionando (sem lockout DoS).
+    const ok = await login({ email: user.email, password: 'senha-segura-123', ip: '203.0.113.99' })
+    expect(ok.user.id).toBe(user.id)
+  })
+
+  it('teto global por e-mail bloqueia ataque distribuído em múltiplos IPs', async () => {
+    const user = await newUser()
+    const total = LIMITS.loginEmail.tokens
+    expect(total).toBeGreaterThanOrEqual(25)
+    for (let i = 1; i <= total; i++) {
+      await expect(login({ email: user.email, password: 'senha-errada-1', ip: `198.51.100.${i}` }))
+        .rejects.toMatchObject({ extensions: { code: 'UNAUTHENTICATED' } })
+    }
+    await expect(login({ email: user.email, password: 'senha-segura-123', ip: '198.51.100.250' }))
       .rejects.toMatchObject({
         message: 'Muitas tentativas. Tente novamente mais tarde.',
         extensions: { code: 'RATE_LIMITED', http: { status: 429 } },

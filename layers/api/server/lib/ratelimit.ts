@@ -7,7 +7,10 @@ type Window = `${number} ${'s' | 'm' | 'h'}`
 
 /** Limites da seção 7.9 (janela deslizante). */
 export const LIMITS = {
-  loginEmail: { tokens: 5, window: '15 m' },
+  /** Limite rígido por par (e-mail, IP): evita Account Lockout DoS em outro IP. */
+  loginEmailIp: { tokens: 5, window: '15 m' },
+  /** Teto global por e-mail contra ataques distribuídos em múltiplos IPs. */
+  loginEmail: { tokens: 25, window: '15 m' },
   loginIp: { tokens: 20, window: '15 m' },
   oauthIp: { tokens: 20, window: '15 m' },
   createUserIp: { tokens: 5, window: '1 h' },

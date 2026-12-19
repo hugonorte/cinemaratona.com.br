@@ -158,11 +158,13 @@ export async function revokeSession(refreshToken: string | undefined | null): Pr
 // Hash usado só para igualar o tempo de resposta quando o e-mail não existe.
 let dummyHash: Promise<string> | null = null
 
-/** Valida credenciais (com rate limit por IP e por e-mail) e abre uma sessão nova. */
+/** Valida credenciais (com rate limit por IP, por par (e-mail, IP) e teto global por e-mail) e abre uma sessão nova. */
 export async function login(input: { email: string, password: string, ip: string }): Promise<{ user: UserRow, pair: TokenPair }> {
   const email = normalizeEmail(input.email)
+  const emailHash = await hashIdentifier(email)
   await enforceRateLimit('loginIp', input.ip)
-  await enforceRateLimit('loginEmail', await hashIdentifier(email))
+  await enforceRateLimit('loginEmailIp', `${emailHash}:${input.ip}`)
+  await enforceRateLimit('loginEmail', emailHash)
 
   const user = await findUserByEmail(email)
   if (!user || !user.passwordHash) {
