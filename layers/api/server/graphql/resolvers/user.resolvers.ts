@@ -1,4 +1,5 @@
 import { fromGraphqlLocale, isSupportedLocale, toGraphqlLocale } from '../../lib/locale.ts'
+import { enforceRateLimit } from '../../lib/ratelimit.ts'
 import { recordActivity } from '../../services/activity.service.ts'
 import { follow, listFollowingPage, unfollow } from '../../services/friendship.service.ts'
 import { findUserByUsername, searchUsers, updateUserLocale } from '../../services/user.service.ts'
@@ -32,6 +33,7 @@ export const userResolvers: Resolvers = {
     },
     async searchUsers(_parent, args, ctx) {
       const viewer = requireViewer(ctx)
+      await enforceRateLimit('searchUsersUser', viewer.id)
       const term = parseInput(userSearchSchema, args.query)
       const page = parseInput(pageSchema, { offset: args.offset, limit: args.limit })
       const r = await searchUsers(term, viewer.id, page)
@@ -54,6 +56,7 @@ export const userResolvers: Resolvers = {
   Mutation: {
     async updateMyLocale(_parent, { locale }, ctx) {
       const viewer = requireViewer(ctx)
+      await enforceRateLimit('writeUser', viewer.id)
       const user = await updateUserLocale(viewer.id, fromGraphqlLocale(locale))
       if (!user) throw unauthenticated()
       ctx.loaders.userById.clear(user.id).prime(user.id, user)
@@ -61,6 +64,7 @@ export const userResolvers: Resolvers = {
     },
     async followUser(_parent, args, ctx) {
       const viewer = requireViewer(ctx)
+      await enforceRateLimit('writeUser', viewer.id)
       const targetId = parseInput(uuidSchema, args.user_id)
       if (targetId === viewer.id) throw badInput(MESSAGES.cannotFollowSelf)
       const target = await requireUser(ctx, targetId)
@@ -73,6 +77,7 @@ export const userResolvers: Resolvers = {
     },
     async unfollowUser(_parent, args, ctx) {
       const viewer = requireViewer(ctx)
+      await enforceRateLimit('writeUser', viewer.id)
       const target = await requireUser(ctx, parseInput(uuidSchema, args.user_id))
       await unfollow(viewer.id, target.id)
       ctx.loaders.followedByViewer.clear(target.id).prime(target.id, false)

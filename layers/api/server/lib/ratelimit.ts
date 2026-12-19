@@ -15,6 +15,10 @@ export const LIMITS = {
   tmdbFetchIp: { tokens: 60, window: '10 m' },
   /** Busca de filmes (campo de busca com espera entre teclas no frontend). */
   tmdbSearchIp: { tokens: 120, window: '10 m' },
+  /** Mutations autenticadas de escrita (por viewer.id). */
+  writeUser: { tokens: 60, window: '1 m' },
+  /** Busca de usuários por texto (por viewer.id). */
+  searchUsersUser: { tokens: 30, window: '1 m' },
 } as const satisfies Record<string, { tokens: number, window: Window }>
 
 export type LimitName = keyof typeof LIMITS

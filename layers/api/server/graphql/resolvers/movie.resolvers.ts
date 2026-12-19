@@ -1,4 +1,5 @@
 import { toGraphqlLocale } from '../../lib/locale.ts'
+import { enforceRateLimit } from '../../lib/ratelimit.ts'
 import { isInList, listMovies, listMoviesPage, markMovie, unmarkMovie } from '../../services/watch.service.ts'
 import { requireViewer } from '../context.ts'
 import type { Resolvers } from '../generated/resolvers-types.ts'
@@ -42,34 +43,40 @@ export const movieResolvers: Resolvers = {
   Mutation: {
     async markMovieAsWatched(_p, { input }, ctx) {
       const viewer = requireViewer(ctx)
+      await enforceRateLimit('writeUser', viewer.id)
       const tmdbId = parseInput(tmdbIdSchema, input.movie_id_from_api)
       const r = await markMovie('watched', viewer.id, tmdbId, ctx)
       return { movie_id: String(r.movieId), user_id: r.userId }
     },
     async markMovieAsMovieToBeWatched(_p, { input }, ctx) {
       const viewer = requireViewer(ctx)
+      await enforceRateLimit('writeUser', viewer.id)
       const tmdbId = parseInput(tmdbIdSchema, input.movie_id_from_api)
       const r = await markMovie('toWatch', viewer.id, tmdbId, ctx)
       return { movie_id: String(r.movieId), user_id: r.userId }
     },
     async markMovieAsFavorite(_p, { input }, ctx) {
       const viewer = requireViewer(ctx)
+      await enforceRateLimit('writeUser', viewer.id)
       const tmdbId = parseInput(tmdbIdSchema, input.movie_id_from_api)
       const r = await markMovie('favorites', viewer.id, tmdbId, ctx)
       return { movie_id: String(r.movieId), user_id: r.userId }
     },
     async unmarkMovieAsWatched(_p, { input }, ctx) {
       const viewer = requireViewer(ctx)
+      await enforceRateLimit('writeUser', viewer.id)
       const r = await unmarkMovie('watched', viewer.id, parseInput(tmdbIdSchema, input.movie_id_from_api))
       return { movie_id: String(r.movieId), user_id: r.userId }
     },
     async unmarkMovieAsMovieToBeWatched(_p, { input }, ctx) {
       const viewer = requireViewer(ctx)
+      await enforceRateLimit('writeUser', viewer.id)
       const r = await unmarkMovie('toWatch', viewer.id, parseInput(tmdbIdSchema, input.movie_id_from_api))
       return { movie_id: String(r.movieId), user_id: r.userId }
     },
     async unmarkMovieAsFavorite(_p, { input }, ctx) {
       const viewer = requireViewer(ctx)
+      await enforceRateLimit('writeUser', viewer.id)
       const tmdbId = parseInput(tmdbIdSchema, input.movie_id_from_api)
       const r = await unmarkMovie('favorites', viewer.id, tmdbId)
       return { movie_id: String(r.movieId), user_id: r.userId }

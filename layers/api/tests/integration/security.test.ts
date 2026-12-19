@@ -3,7 +3,10 @@ import { closeDb } from '../../server/db/client.ts'
 import { resetEnv } from '../../server/lib/env.ts'
 import { HEALTH_CACHE_MS, resetHealthCache } from '../../server/lib/health-cache.ts'
 import { uuidv7 } from '../../server/lib/ids.ts'
+import { LIMITS } from '../../server/lib/ratelimit.ts'
+import { ACTIVITY_DEDUPE_WINDOW_MS } from '../../server/services/activity.service.ts'
 import { Q, TestClient, registerUser } from '../helpers/app.ts'
+import { count, testDb } from '../helpers/db.ts'
 import { useIntegrationLifecycle } from '../helpers/lifecycle.ts'
 
 useIntegrationLifecycle()
@@ -198,5 +201,84 @@ describe('health check /up (seção 10.4)', () => {
       vi.useRealTimers()
       vi.restoreAllMocks()
     }
+  })
+})
+
+describe('rate limit em mutations autenticadas, searchUsers e deduplicação de atividades', () => {
+  it('searchUsers aplica rate limit por viewer.id sem afetar outro usuário', async () => {
+    const a = new TestClient()
+    const ua = await registerUser(a)
+    await a.gql(Q.login, { email: ua.email, password: ua.password })
+
+    const b = new TestClient()
+    const ub = await registerUser(b)
+    await b.gql(Q.login, { email: ub.email, password: ub.password })
+
+    const query = 'query($q: String!) { searchUsers(query: $q) { total } }'
+    const limit = LIMITS.searchUsersUser.tokens
+    for (let i = 0; i < limit; i++) {
+      const ok = await a.gql(query, { q: 'aa' })
+      expect(ok.status).toBe(200)
+    }
+
+    const blocked = await a.gql(query, { q: 'aa' })
+    expect(blocked.status).toBe(429)
+    expect(blocked.body.errors?.[0]?.extensions?.code).toBe('RATE_LIMITED')
+
+    const otherUser = await b.gql(query, { q: 'aa' })
+    expect(otherUser.status).toBe(200)
+  })
+
+  it('mutations de escrita aplicam rate limit por viewer.id sem afetar outro usuário', async () => {
+    const a = new TestClient()
+    const ua = await registerUser(a)
+    await a.gql(Q.login, { email: ua.email, password: ua.password })
+
+    const b = new TestClient()
+    const ub = await registerUser(b)
+    await b.gql(Q.login, { email: ub.email, password: ub.password })
+
+    const mutation = 'mutation($l: Locale!) { updateMyLocale(locale: $l) { id } }'
+    const limit = LIMITS.writeUser.tokens
+    for (let i = 0; i < limit; i++) {
+      const ok = await a.gql(mutation, { l: 'PT_BR' })
+      expect(ok.status).toBe(200)
+    }
+
+    const blocked = await a.gql(mutation, { l: 'PT_BR' })
+    expect(blocked.status).toBe(429)
+    expect(blocked.body.errors?.[0]?.extensions?.code).toBe('RATE_LIMITED')
+
+    const otherUser = await b.gql(mutation, { l: 'PT_BR' })
+    expect(otherUser.status).toBe(200)
+  })
+
+  it('alternar follow/unfollow dentro da janela não duplica linhas em user_activities, mas após a janela grava nova', async () => {
+    const a = new TestClient()
+    const ua = await registerUser(a)
+    const loginA = await a.gql(Q.login, { email: ua.email, password: ua.password })
+    const userAId = loginA.body.data.login.user.id as string
+
+    const b = new TestClient()
+    const ub = await registerUser(b)
+    const loginB = await b.gql(Q.login, { email: ub.email, password: ub.password })
+    const userBId = loginB.body.data.login.user.id as string
+
+    const followMut = 'mutation($id: ID!) { followUser(user_id: $id) { id } }'
+    const unfollowMut = 'mutation($id: ID!) { unfollowUser(user_id: $id) { id } }'
+
+    expect((await a.gql(followMut, { id: userBId })).status).toBe(200)
+    expect((await a.gql(unfollowMut, { id: userBId })).status).toBe(200)
+    expect((await a.gql(followMut, { id: userBId })).status).toBe(200)
+
+    expect(await count('user_activities', 'user_id = ? AND type = ? AND target_user_id = ?', [userAId, 'follow', userBId])).toBe(1)
+
+    // Envelhece a linha além da janela de deduplicação: um novo follow volta a registrar.
+    const older = new Date(Date.now() - ACTIVITY_DEDUPE_WINDOW_MS - 5000)
+    await (await testDb()).query('UPDATE user_activities SET created_at = ? WHERE user_id = ? AND type = ?', [older, userAId, 'follow'])
+    expect((await a.gql(unfollowMut, { id: userBId })).status).toBe(200)
+    expect((await a.gql(followMut, { id: userBId })).status).toBe(200)
+
+    expect(await count('user_activities', 'user_id = ? AND type = ? AND target_user_id = ?', [userAId, 'follow', userBId])).toBe(2)
   })
 })
