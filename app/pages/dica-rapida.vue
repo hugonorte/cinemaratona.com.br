@@ -16,8 +16,8 @@ const gql = useGraphql()
 useSeoMeta({
   title: () => t('quickTip.seoTitle'),
   ogTitle: () => `${t('quickTip.seoTitle')} — Cinemaratona`,
-  description: () => t('quickTip.subtitle'),
-  ogDescription: () => t('quickTip.subtitle'),
+  description: () => t('quickTip.seoDescription'),
+  ogDescription: () => t('quickTip.seoDescription'),
 })
 
 const { data: genres, status: genresStatus } = await useAsyncData(

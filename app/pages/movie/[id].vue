@@ -38,13 +38,21 @@ onBeforeUnmount(() => (reviewOpen.value = false))
 const year = computed(() => releaseYear(movie.value?.release_date))
 const heading = computed(() => (movie.value ? (year.value ? `${movie.value.title} (${year.value})` : movie.value.title) : ''))
 const seoTitle = computed(() => (heading.value ? t('movie.seoTitle', { title: heading.value }) : ''))
+const seoDescription = computed(() => {
+  if (!heading.value) return undefined
+  const providers = movie.value?.streaming_br?.providers?.slice(0, 3).map(p => p.name) ?? []
+  const lead = providers.length > 0
+    ? t('movie.seoDescriptionWithProviders', { title: heading.value, providers: providers.join(', ') })
+    : t('movie.seoDescriptionDefault', { title: heading.value })
+  return formatMetaDescription(lead, movie.value?.overview)
+})
 const backdrop = computed(() => tmdbImage(movie.value?.backdrop_path, 'w780'))
 
 useSeoMeta({
   title: () => seoTitle.value,
-  description: () => movie.value?.overview ?? undefined,
+  description: () => seoDescription.value,
   ogTitle: () => (seoTitle.value ? `${seoTitle.value} — Cinemaratona` : undefined),
-  ogDescription: () => movie.value?.overview ?? undefined,
+  ogDescription: () => seoDescription.value,
   ogImage: () => tmdbImage(movie.value?.poster_path, 'w500') ?? undefined,
   ogType: 'video.movie',
 })

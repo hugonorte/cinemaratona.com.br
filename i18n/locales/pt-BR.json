@@ -35,6 +35,8 @@
   "login": {
     "title": "Entrar",
     "registerTitle": "Criar conta",
+    "seoDescription": "Entre na sua conta do Cinemaratona para avaliar filmes, organizar listas e acompanhar o que seus amigos estão assistindo.",
+    "registerSeoDescription": "Crie sua conta grátis no Cinemaratona para descobrir onde assistir filmes, montar seu ranking pessoal e trocar dicas com amigos.",
     "email": "E-mail",
     "password": "Senha",
     "submit": "Entrar"
@@ -69,6 +71,11 @@
       "default": "{name}: filmes, listas e avaliações",
       "ranking": "Ranking de filmes de {name}",
       "favorites": "Filmes favoritos de {name}"
+    },
+    "seoDescription": {
+      "default": "Veja os filmes assistidos, favoritos, ranking e avaliações de {name} no Cinemaratona.",
+      "ranking": "Confira o ranking de filmes de {name} no Cinemaratona: notas, sinopses e onde assistir.",
+      "favorites": "Veja os filmes favoritos de {name} no Cinemaratona, com notas, sinopses e onde assistir."
     },
     "follow": "Seguir",
     "following": "Seguindo",
@@ -218,7 +225,9 @@
     "emptySection": "Não foi possível carregar os filmes agora. Tente novamente em instantes.",
     "starsLabel": "{n} de {max} estrelas",
     "rateN": "Dar nota {n} de {max}",
-    "seoTitle": "{title}: onde assistir, sinopse e elenco"
+    "seoTitle": "{title}: onde assistir, sinopse e elenco",
+    "seoDescriptionWithProviders": "Onde assistir {title} ({providers}).",
+    "seoDescriptionDefault": "Confira sinopse, elenco e avaliações de {title}."
   },
   "movieList": {
     "notFound": "Listagem não encontrada",
@@ -379,6 +388,7 @@
   "quickTip": {
     "title": "Dica rápida",
     "seoTitle": "O que assistir hoje? Filmes por gênero e streaming",
+    "seoDescription": "Não sabe o que assistir hoje? Escolha gênero e streaming (Netflix, Prime Video, Max e mais) e receba filmes bem avaliados no Cinemaratona.",
     "subtitle": "Escolha um gênero e um streaming e receba filmes muito bem avaliados para assistir agora.",
     "steps": {
       "label": "Etapas da Dica rápida",

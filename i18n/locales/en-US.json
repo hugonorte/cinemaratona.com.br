@@ -35,6 +35,8 @@
   "login": {
     "title": "Sign in",
     "registerTitle": "Create account",
+    "seoDescription": "Sign in to your Cinemaratona account to rate movies, organize lists and see what your friends are watching.",
+    "registerSeoDescription": "Create your free Cinemaratona account to discover where to watch movies, build your personal ranking and share picks with friends.",
     "email": "Email",
     "password": "Password",
     "submit": "Sign in"
@@ -69,6 +71,11 @@
       "default": "{name}: movies, lists and ratings",
       "ranking": "{name}'s movie ranking",
       "favorites": "{name}'s favorite movies"
+    },
+    "seoDescription": {
+      "default": "See watched movies, favorites, ranking and ratings by {name} on Cinemaratona.",
+      "ranking": "Check out {name}'s movie ranking on Cinemaratona: ratings, synopses and where to watch.",
+      "favorites": "See {name}'s favorite movies on Cinemaratona, with ratings, synopses and where to watch."
     },
     "follow": "Follow",
     "following": "Following",
@@ -218,7 +225,9 @@
     "emptySection": "We couldn't load the movies right now. Please try again shortly.",
     "starsLabel": "{n} out of {max} stars",
     "rateN": "Rate {n} out of {max}",
-    "seoTitle": "{title}: where to watch, synopsis and cast"
+    "seoTitle": "{title}: where to watch, synopsis and cast",
+    "seoDescriptionWithProviders": "Where to watch {title} ({providers}).",
+    "seoDescriptionDefault": "See synopsis, cast and ratings for {title}."
   },
   "movieList": {
     "notFound": "Listing not found",
@@ -379,6 +388,7 @@
   "quickTip": {
     "title": "Quick tip",
     "seoTitle": "What to watch tonight? Movies by genre and streaming",
+    "seoDescription": "Not sure what to watch tonight? Pick a genre and streaming service to get top-rated movie recommendations on Cinemaratona.",
     "subtitle": "Pick a genre and a streaming service and get highly rated movies to watch now.",
     "steps": {
       "label": "Quick tip steps",

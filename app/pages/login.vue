@@ -15,6 +15,8 @@ const mode = ref<AuthMode>('cadastro' in route.query ? 'register' : 'login')
 
 useSeoMeta({
   title: () => (mode.value === 'register' ? t('login.registerTitle') : t('login.title')),
+  description: () => (mode.value === 'register' ? t('login.registerSeoDescription') : t('login.seoDescription')),
+  ogDescription: () => (mode.value === 'register' ? t('login.registerSeoDescription') : t('login.seoDescription')),
   robots: 'noindex, nofollow',
 })
 

@@ -124,12 +124,14 @@ describe('app Nuxt compilado', () => {
 
     const quickTip = await $fetch<string>('/dica-rapida')
     expect(quickTip).toMatch(/<title[^>]*>O que assistir hoje\? Filmes por gênero e streaming — Cinemaratona<\/title>/)
+    expect(quickTip).toMatch(/<meta[^>]*name="description"[^>]*content="Não sabe o que assistir hoje\?/)
 
     const login = await $fetch<string>('/login')
     expect(login).toMatch(/<meta[^>]*name="robots"[^>]*content="noindex, nofollow"/)
 
     const register = await $fetch<string>('/login?cadastro')
     expect(register).toMatch(/<title[^>]*>Criar conta — Cinemaratona<\/title>/)
+    expect(register).toMatch(/<meta[^>]*name="description"[^>]*content="Crie sua conta grátis no Cinemaratona/)
 
     const catalog = await $fetch<string>('/filmes')
     expect(catalog).toMatch(/<title[^>]*>Catálogo de filmes para assistir — Cinemaratona<\/title>/)

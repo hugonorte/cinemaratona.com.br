@@ -72,3 +72,15 @@ export function scoreTier(value: number): ScoreTier {
   if (shown >= 5) return 'average'
   return 'poor'
 }
+
+/** Combina um lead SEO com a sinopse e trunca em limite de palavra até `max` caracteres. */
+export function formatMetaDescription(lead: string, overview?: string | null, max = 155): string {
+  const cleanLead = lead.replace(/\s+/g, ' ').trim()
+  const cleanOverview = overview?.replace(/\s+/g, ' ').trim() ?? ''
+  const full = cleanOverview ? `${cleanLead} ${cleanOverview}` : cleanLead
+  if (full.length <= max) return full
+  const cut = full.slice(0, max - 1)
+  const lastSpace = cut.lastIndexOf(' ')
+  const trimmed = (lastSpace > 0 ? cut.slice(0, lastSpace) : cut).replace(/[,;:\-.]+$/, '')
+  return `${trimmed}…`
+}

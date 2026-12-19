@@ -47,9 +47,19 @@ const seoTitle = computed(() => {
   return t('profile.seoTitle.default', { name })
 })
 
+const seoDescription = computed(() => {
+  const name = profile.value?.user.name
+  if (!name) return undefined
+  if (view.value === 'ranking') return t('profile.seoDescription.ranking', { name })
+  if (view.value === 'favoritos') return t('profile.seoDescription.favorites', { name })
+  return t('profile.seoDescription.default', { name })
+})
+
 useSeoMeta({
   title: () => seoTitle.value,
   ogTitle: () => `${seoTitle.value} — Cinemaratona`,
+  description: () => seoDescription.value,
+  ogDescription: () => seoDescription.value,
 })
 
 // Cada número abre a lista correspondente na área principal (e rola até ela).
