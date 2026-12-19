@@ -120,15 +120,11 @@ type Query {
 type Mutation {
   createUser(input: RegisterInput!): User!
 
-  """
-  Define os cookies de sessão. O access_token também volta no corpo para clientes que não usam cookie.
-  """
+  """Define os cookies HttpOnly de sessão."""
   login(email: String!, password: String!): AuthPayload!
 
-  """
-  Renova a sessão a partir do cookie de refresh. O argumento serve a clientes que não usam cookie.
-  """
-  refreshToken(refresh_token: String): AuthPayload!
+  """Renova a sessão a partir do cookie HttpOnly de refresh."""
+  refreshToken: AuthPayload!
 
   """Revoga a sessão atual e apaga os cookies. Sempre retorna true."""
   logout: Boolean!
@@ -353,7 +349,6 @@ enum Locale {
 }
 
 type AuthPayload {
-  access_token: String!
   user: User!
 }
 

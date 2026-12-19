@@ -122,13 +122,13 @@ describe('createUser: armadilhas anti-bot', () => {
 })
 
 describe('login (seção 7.7)', () => {
-  it('define os dois cookies HttpOnly com os atributos da seção 7.3 e devolve access_token + user', async () => {
+  it('define os dois cookies HttpOnly com os atributos da seção 7.3 e devolve user (sem access_token no corpo)', async () => {
     const client = new TestClient()
     const user = await registerUser(client)
     const res = await client.gql(Q.login, { email: user.email, password: user.password })
     expect(res.status).toBe(200)
-    expect(res.body.data.login.access_token).toEqual(expect.any(String))
     expect(res.body.data.login.user).toMatchObject({ id: user.id, email: user.email, locale: 'PT_BR' })
+    expect('access_token' in res.body.data.login).toBe(false)
 
     const at = res.setCookies.find(c => c.name === 'cr_at')!
     const rt = res.setCookies.find(c => c.name === 'cr_rt')!
@@ -142,7 +142,13 @@ describe('login (seção 7.7)', () => {
     }
     expect(at.attributes['max-age']).toBe(String(getEnv().JWT_ACCESS_TTL_SECONDS))
     expect(rt.attributes['max-age']).toBe(String(getEnv().JWT_REFRESH_TTL_SECONDS))
-    expect(at.value).toBe(res.body.data.login.access_token)
+    expect(at.value).toBeTruthy()
+  })
+
+  it('AuthPayload não expõe access_token no schema GraphQL', async () => {
+    const client = new TestClient()
+    const res = await client.gql('mutation($e: String!, $p: String!) { login(email: $e, password: $p) { access_token } }', { e: 'a@b.com', p: 'x' })
+    expect(res.body.errors?.[0]?.message).toMatch(/access_token/)
   })
 
   it('senha errada → HTTP 401 e mensagem exata "Invalid credentials"', async () => {
@@ -234,11 +240,9 @@ describe('refreshToken (mutation)', () => {
     expect(res.setCookies.map(c => c.name)).toEqual(expect.arrayContaining(['cr_at', 'cr_rt']))
   })
 
-  it('sem cookie usa o argumento (clientes sem cookie)', async () => {
-    const { client, user } = await loggedInClient()
-    const refresh = client.jar.get('cr_rt')!
-    const res = await new TestClient().gql(Q.refresh, { t: refresh })
-    expect(res.body.data.refreshToken.user.id).toBe(user.id)
+  it('não aceita argumento refresh_token no schema GraphQL', async () => {
+    const res = await new TestClient().gql('mutation($t: String) { refreshToken(refresh_token: $t) { user { id } } }', { t: 'x' })
+    expect(res.body.errors?.[0]?.message).toMatch(/refresh_token/)
   })
 
   it('sem token → "Refresh token not found"', async () => {
@@ -248,7 +252,9 @@ describe('refreshToken (mutation)', () => {
   })
 
   it('token inválido → "Invalid refresh token" e cookies apagados', async () => {
-    const res = await new TestClient().gql(Q.refresh, { t: 'invalido' })
+    const { client } = await loggedInClient()
+    client.jar.set('cr_rt', 'invalido')
+    const res = await client.gql(Q.refresh)
     expect(res.status).toBe(401)
     expect(res.body.errors![0]!.message).toBe('Invalid refresh token')
     expect(res.setCookies.filter(c => c.attributes['max-age'] === '0').length).toBe(2)
@@ -262,7 +268,9 @@ describe('logout', () => {
     const res = await client.gql(Q.logout)
     expect(res.body.data.logout).toBe(true)
     expect(client.jar.size).toBe(0)
-    const again = await new TestClient().gql(Q.refresh, { t: refresh })
+    const bare = new TestClient()
+    bare.jar.set('cr_rt', refresh)
+    const again = await bare.gql(Q.refresh)
     expect(again.status).toBe(401)
   })
 

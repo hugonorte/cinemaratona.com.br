@@ -56,7 +56,6 @@ export type ActivityType =
 
 export type AuthPayload = {
   __typename?: 'AuthPayload';
-  access_token: Scalars['String']['output'];
   user: User;
 };
 
@@ -326,7 +325,7 @@ export type Mutation = {
    * feed de quem curtiu e no de quem escreveu. Retorna a review.
    */
   likeReview: Review;
-  /** Define os cookies de sessão. O access_token também volta no corpo para clientes que não usam cookie. */
+  /** Define os cookies HttpOnly de sessão. */
   login: AuthPayload;
   /** Revoga a sessão atual e apaga os cookies. Sempre retorna true. */
   logout: Scalars['Boolean']['output'];
@@ -334,7 +333,7 @@ export type Mutation = {
   markMovieAsFavorite: UserMoviePayload;
   markMovieAsMovieToBeWatched: UserMoviePayload;
   markMovieAsWatched: UserMoviePayload;
-  /** Renova a sessão a partir do cookie de refresh. O argumento serve a clientes que não usam cookie. */
+  /** Renova a sessão a partir do cookie HttpOnly de refresh. */
   refreshToken: AuthPayload;
   /** Remove o filme do ranking e renumera as posições (idempotente). Retorna o ranking. */
   removeMovieFromRanking: Array<RankedMovie>;
@@ -401,11 +400,6 @@ export type MutationMarkMovieAsMovieToBeWatchedArgs = {
 
 export type MutationMarkMovieAsWatchedArgs = {
   input: GeneralMovieInput;
-};
-
-
-export type MutationRefreshTokenArgs = {
-  refresh_token?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -950,7 +944,6 @@ export type ActivityPageResolvers<ContextType = GraphQLContext, ParentType exten
 };
 
 export type AuthPayloadResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AuthPayload'] = ResolversParentTypes['AuthPayload']> = {
-  access_token?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   user?: Resolver<ResolversTypes['User'], ParentType, ContextType>;
 };
 
@@ -1100,7 +1093,7 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   markMovieAsFavorite?: Resolver<ResolversTypes['UserMoviePayload'], ParentType, ContextType, RequireFields<MutationMarkMovieAsFavoriteArgs, 'input'>>;
   markMovieAsMovieToBeWatched?: Resolver<ResolversTypes['UserMoviePayload'], ParentType, ContextType, RequireFields<MutationMarkMovieAsMovieToBeWatchedArgs, 'input'>>;
   markMovieAsWatched?: Resolver<ResolversTypes['UserMoviePayload'], ParentType, ContextType, RequireFields<MutationMarkMovieAsWatchedArgs, 'input'>>;
-  refreshToken?: Resolver<ResolversTypes['AuthPayload'], ParentType, ContextType, Partial<MutationRefreshTokenArgs>>;
+  refreshToken?: Resolver<ResolversTypes['AuthPayload'], ParentType, ContextType>;
   removeMovieFromRanking?: Resolver<Array<ResolversTypes['RankedMovie']>, ParentType, ContextType, RequireFields<MutationRemoveMovieFromRankingArgs, 'input'>>;
   reorderMovieRanking?: Resolver<Array<ResolversTypes['RankedMovie']>, ParentType, ContextType, RequireFields<MutationReorderMovieRankingArgs, 'movie_ids'>>;
   unfollowUser?: Resolver<ResolversTypes['User'], ParentType, ContextType, RequireFields<MutationUnfollowUserArgs, 'user_id'>>;

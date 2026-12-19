@@ -7,11 +7,11 @@ describe('API: autenticação por cookies na mesma origem', () => {
     cy.clearCookies()
   })
 
-  it('login define os dois cookies com os atributos da seção 7.3 e devolve access_token + user', () => {
+  it('login define os dois cookies com os atributos da seção 7.3 e devolve user (sem access_token no corpo)', () => {
     cy.seedUser().then((user) => {
       cy.login(user.email, user.password).then((res) => {
         expect(res.status).to.eq(200)
-        expect(res.body.data.login.access_token).to.be.a('string')
+        expect(res.body.data.login).not.to.have.property('access_token')
         expect(res.body.data.login.user).to.include({ id: user.id, email: user.email })
 
         const raw: string[] = ([] as string[]).concat(res.headers['set-cookie'] ?? [])
@@ -84,7 +84,8 @@ describe('API: autenticação por cookies na mesma origem', () => {
         cy.gql('mutation { logout }').its('body.data.logout').should('eq', true)
         cy.getCookie('cr_at').should('be.null')
         cy.getCookie('cr_rt').should('be.null')
-        cy.gql('mutation($t: String) { refreshToken(refresh_token: $t) { access_token } }', { t: rt!.value })
+        cy.setCookie('cr_rt', rt!.value)
+        cy.gql('mutation { refreshToken { user { id } } }')
           .its('status')
           .should('eq', 401)
       })

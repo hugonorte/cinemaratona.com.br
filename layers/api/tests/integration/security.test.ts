@@ -119,9 +119,9 @@ describe('logs (seção 10.3)', () => {
     try {
       const client = new TestClient()
       const user = await registerUser(client)
-      const res = await client.gql(Q.login, { email: user.email, password: user.password })
+      await client.gql(Q.login, { email: user.email, password: user.password })
       await client.gql(Q.login, { email: user.email, password: 'senha-errada-1' })
-      const token = res.body.data.login.access_token as string
+      const token = client.jar.get('cr_at')!
       const refresh = client.jar.get('cr_rt')!
 
       expect(lines.some(l => l.includes('"operationName"'))).toBe(true)

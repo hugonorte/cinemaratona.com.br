@@ -106,8 +106,8 @@ export class TestClient {
 
 export const Q = {
   createUser: `mutation($input: RegisterInput!) { createUser(input: $input) { id name email locale created_at updated_at } }`,
-  login: `mutation($email: String!, $password: String!) { login(email: $email, password: $password) { access_token user { id name email locale } } }`,
-  refresh: `mutation($t: String) { refreshToken(refresh_token: $t) { access_token user { id name } } }`,
+  login: `mutation($email: String!, $password: String!) { login(email: $email, password: $password) { user { id name email locale } } }`,
+  refresh: `mutation { refreshToken { user { id name } } }`,
   logout: `mutation { logout }`,
   me: `query { me { id name email locale } }`,
 }

@@ -40,7 +40,7 @@ Cypress.Commands.add('hydrated', () => cy.get('main[data-hydrated=true]'))
 
 Cypress.Commands.add('login', (email: string, password: string) => {
   return cy.gql(
-    'mutation($email: String!, $password: String!) { login(email: $email, password: $password) { access_token user { id name email locale } } }',
+    'mutation($email: String!, $password: String!) { login(email: $email, password: $password) { user { id name email locale } } }',
     { email, password },
   )
 })

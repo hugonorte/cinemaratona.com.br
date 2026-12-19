@@ -290,7 +290,7 @@ describe('lista de 50 filmes (seção 8.7)', () => {
   it('uma consulta para filmes+traduções, uma para gêneros e zero requisições ao TMDB', async () => {
     const owner = new TestClient(undefined, '192.0.2.77')
     const user = await registerUser(owner)
-    await owner.gql('mutation($e: String!, $p: String!) { login(email: $e, password: $p) { access_token } }', { e: user.email, p: user.password })
+    await owner.gql('mutation($e: String!, $p: String!) { login(email: $e, password: $p) { user { id } } }', { e: user.email, p: user.password })
     for (let i = 0; i < 50; i++) {
       const r = await owner.gql('mutation($i: GeneralMovieInput!) { markMovieAsWatched(input: $i) { movie_id } }', { i: { movie_id_from_api: String(2100 + i) } })
       expect(r.body.errors).toBeUndefined()
@@ -325,7 +325,7 @@ describe('lista de 50 filmes (seção 8.7)', () => {
   async function listWithCredits(count: number, firstId: number, ip: string) {
     const owner = new TestClient(undefined, ip)
     const user = await registerUser(owner)
-    await owner.gql('mutation($e: String!, $p: String!) { login(email: $e, password: $p) { access_token } }', { e: user.email, p: user.password })
+    await owner.gql('mutation($e: String!, $p: String!) { login(email: $e, password: $p) { user { id } } }', { e: user.email, p: user.password })
     for (let i = 0; i < count; i++) {
       const r = await owner.gql('mutation($i: GeneralMovieInput!) { markMovieAsWatched(input: $i) { movie_id } }', { i: { movie_id_from_api: String(firstId + i) } })
       expect(r.body.errors).toBeUndefined()

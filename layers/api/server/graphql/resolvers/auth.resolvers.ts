@@ -58,11 +58,11 @@ export const authResolvers: Resolvers = {
       setAuthCookies(ctx.event, pair)
       ctx.viewer = { id: user.id }
       ctx.loaders.userById.prime(user.id, user)
-      return { access_token: pair.accessToken, user }
+      return { user }
     },
 
-    async refreshToken(_parent, args, ctx) {
-      const token = readAuthCookies(ctx.event).refresh ?? args.refresh_token ?? undefined
+    async refreshToken(_parent, _args, ctx) {
+      const token = readAuthCookies(ctx.event).refresh
       if (!token) throw unauthenticated(MESSAGES.refreshNotFound)
       await enforceRateLimit('refreshIp', ctx.ip)
       try {
@@ -71,7 +71,7 @@ export const authResolvers: Resolvers = {
         if (!user) throw unauthenticated(MESSAGES.invalidRefresh)
         setAuthCookies(ctx.event, pair)
         ctx.viewer = { id: userId }
-        return { access_token: pair.accessToken, user }
+        return { user }
       }
       catch (error) {
         if (error instanceof AppError && error.code === 'UNAUTHENTICATED') clearAuthCookies(ctx.event)
