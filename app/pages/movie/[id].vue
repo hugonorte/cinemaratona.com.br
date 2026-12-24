@@ -33,7 +33,11 @@ if (error.value) throw createError({ ...error.value, fatal: true })
 
 const user = useMovieUserState(movie)
 const reviewOpen = useState('ui:reviewModal:open', () => false)
-onBeforeUnmount(() => (reviewOpen.value = false))
+const recommendOpen = useState('ui:recommendModal:open', () => false)
+onBeforeUnmount(() => {
+  reviewOpen.value = false
+  recommendOpen.value = false
+})
 
 const year = computed(() => releaseYear(movie.value?.release_date))
 const heading = computed(() => (movie.value ? (year.value ? `${movie.value.title} (${year.value})` : movie.value.title) : ''))
@@ -96,6 +100,7 @@ function openReview() {
             @watched="user.toggleWatched"
             @favorite="user.toggleFavorite"
             @listed="user.toggleListed"
+            @recommend="recommendOpen = true"
           />
         </aside>
 
@@ -133,6 +138,12 @@ function openReview() {
       :current="user.state.value.review"
       :save="user.saveReview"
       @close="reviewOpen = false"
+    />
+
+    <MovieRecommendModal
+      :open="recommendOpen"
+      :movie="movie"
+      @close="recommendOpen = false"
     />
   </article>
 </template>

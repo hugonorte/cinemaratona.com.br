@@ -20,6 +20,6 @@ const list = usePagedList(
     :empty-text="own ? t('profile.empty.feedOwn') : t('profile.empty.feed')"
     @more="list.loadMore"
   >
-    <ActivityCard v-for="item in list.items.value" :key="item.id" :activity="item" />
+    <ActivityCard v-for="item in list.items.value" :key="item.id" :activity="item" :own="own" />
   </ProfilePagedList>
 </template>

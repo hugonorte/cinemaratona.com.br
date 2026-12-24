@@ -3,12 +3,13 @@
 const authModal = useAuthModal()
 const drawerOpen = useState('ui:drawer:open', () => false)
 const reviewOpen = useState('ui:reviewModal:open', () => false)
+const recommendOpen = useState('ui:recommendModal:open', () => false)
 const rankingSearchOpen = useState('ui:rankingSearch:open', () => false)
 const inviteOpen = useState('ui:invite:open', () => false)
 const watchlist = useWatchlist()
 
 // Trava a rolagem do fundo com modal aberto ou menu mobile aberto.
-const locked = computed(() => authModal.isOpen.value || reviewOpen.value || rankingSearchOpen.value || inviteOpen.value || drawerOpen.value)
+const locked = computed(() => authModal.isOpen.value || reviewOpen.value || recommendOpen.value || rankingSearchOpen.value || inviteOpen.value || drawerOpen.value)
 useHead({ bodyAttrs: { class: computed(() => (locked.value ? 'is-scroll-locked' : '')) } })
 
 // Marcador para os testes E2E só interagirem depois da hidratação (cy.hydrated()).

@@ -70,7 +70,7 @@ export function useProfileQueries() {
       `query ProfileActivity($id: ID!, $offset: Int, $limit: Int) {
         page: userActivity(user_id: $id, offset: $offset, limit: $limit) {
           has_more
-          items { id type created_at rating movie { ${MOVIE_FIELDS} } target_user { id name username } }
+          items { id type created_at rating liked movie { ${MOVIE_FIELDS} } target_user { id name username } }
         }
       }`,
       { id: userId, offset, limit: PROFILE_PAGE_SIZE },

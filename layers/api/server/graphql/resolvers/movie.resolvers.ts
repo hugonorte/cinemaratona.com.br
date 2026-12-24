@@ -1,7 +1,11 @@
 import { toGraphqlLocale } from '../../lib/locale.ts'
 import { enforceRateLimit } from '../../lib/ratelimit.ts'
+import { recordActivity } from '../../services/activity.service.ts'
+import { followedAmong } from '../../services/friendship.service.ts'
+import { requireMovie } from '../../services/movie.service.ts'
 import { isInList, listMovies, listMoviesPage, markMovie, unmarkMovie } from '../../services/watch.service.ts'
 import { requireViewer } from '../context.ts'
+import { badInput, forbidden, MESSAGES } from '../errors.ts'
 import type { Resolvers } from '../generated/resolvers-types.ts'
 import { pageSchema, parseInput, tmdbIdSchema, uuidSchema } from '../validation.ts'
 
@@ -80,6 +84,18 @@ export const movieResolvers: Resolvers = {
       const tmdbId = parseInput(tmdbIdSchema, input.movie_id_from_api)
       const r = await unmarkMovie('favorites', viewer.id, tmdbId)
       return { movie_id: String(r.movieId), user_id: r.userId }
+    },
+    async recommendMovieToFriend(_p, { input }, ctx) {
+      const viewer = requireViewer(ctx)
+      await enforceRateLimit('writeUser', viewer.id)
+      const tmdbId = parseInput(tmdbIdSchema, input.movie_id_from_api)
+      const friendId = parseInput(uuidSchema, input.friend_id)
+      if (friendId === viewer.id) throw badInput(MESSAGES.cannotRecommendSelf)
+      const followed = await followedAmong(viewer.id, [friendId])
+      if (!followed.has(friendId)) throw forbidden(MESSAGES.recommendFriendOnly)
+      await requireMovie(tmdbId, ctx.locale, { ip: ctx.ip })
+      await recordActivity({ userId: friendId, type: 'recommendation', movieId: tmdbId, targetUserId: viewer.id, visibility: 'private' })
+      return true
     },
   },
 

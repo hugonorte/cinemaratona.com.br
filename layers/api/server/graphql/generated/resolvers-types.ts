@@ -18,6 +18,8 @@ export type Activity = {
   __typename?: 'Activity';
   created_at: Scalars['String']['output'];
   id: Scalars['ID']['output'];
+  /** true se o destinatário curtiu esta indicação de filme. */
+  liked: Scalars['Boolean']['output'];
   /** Filme da interação (null em FOLLOW). */
   movie?: Maybe<Movie>;
   /** Nota dada (só em REVIEW e RATING), de 1 a 10. */
@@ -43,6 +45,10 @@ export type ActivityType =
   | 'RANKING'
   /** Deu (ou alterou) uma nota, sem texto. */
   | 'RATING'
+  /** Recebeu uma indicação de filme de um amigo (target_user = quem indicou). */
+  | 'RECOMMENDATION'
+  /** Recebeu uma curtida numa indicação de filme enviada (target_user = quem curtiu). */
+  | 'REC_LIKED'
   /** Escreveu (ou alterou) uma review com texto. */
   | 'REVIEW'
   /** Curtiu a review de outro usuário (target_user = autor da review). */
@@ -321,6 +327,11 @@ export type Mutation = {
    */
   followUser: User;
   /**
+   * Curte uma indicação de filme recebida (somente o destinatário). Na primeira curtida, registra
+   * no feed de quem enviou a indicação. Retorna a atividade atualizada.
+   */
+  likeRecommendation: Activity;
+  /**
    * Curte a review (idempotente; não vale para a própria review). A primeira curtida entra no
    * feed de quem curtiu e no de quem escreveu. Retorna a review.
    */
@@ -333,6 +344,11 @@ export type Mutation = {
   markMovieAsFavorite: UserMoviePayload;
   markMovieAsMovieToBeWatched: UserMoviePayload;
   markMovieAsWatched: UserMoviePayload;
+  /**
+   * Recomenda um filme para um único amigo que o usuário autenticado segue. Registra a indicação
+   * no feed do amigo destinatário (visível apenas para ele).
+   */
+  recommendMovieToFriend: Scalars['Boolean']['output'];
   /** Renova a sessão a partir do cookie HttpOnly de refresh. */
   refreshToken: AuthPayload;
   /** Remove o filme do ranking e renumera as posições (idempotente). Retorna o ranking. */
@@ -348,6 +364,8 @@ export type Mutation = {
   resetPassword: Scalars['Boolean']['output'];
   /** Deixa de seguir user_id (idempotente). Retorna o usuário. */
   unfollowUser: User;
+  /** Desfaz a curtida de uma indicação de filme recebida (somente o destinatário). Retorna a atividade. */
+  unlikeRecommendation: Activity;
   /** Desfaz a curtida (idempotente). O feed não muda. Retorna a review. */
   unlikeReview: Review;
   /** Remove o filme dos favoritos do usuário autenticado (idempotente). */
@@ -381,6 +399,11 @@ export type MutationFollowUserArgs = {
 };
 
 
+export type MutationLikeRecommendationArgs = {
+  activity_id: Scalars['ID']['input'];
+};
+
+
 export type MutationLikeReviewArgs = {
   review_id: Scalars['ID']['input'];
 };
@@ -407,6 +430,11 @@ export type MutationMarkMovieAsWatchedArgs = {
 };
 
 
+export type MutationRecommendMovieToFriendArgs = {
+  input: RecommendMovieInput;
+};
+
+
 export type MutationRemoveMovieFromRankingArgs = {
   input: GeneralMovieInput;
 };
@@ -429,6 +457,11 @@ export type MutationResetPasswordArgs = {
 
 export type MutationUnfollowUserArgs = {
   user_id: Scalars['ID']['input'];
+};
+
+
+export type MutationUnlikeRecommendationArgs = {
+  activity_id: Scalars['ID']['input'];
 };
 
 
@@ -518,6 +551,11 @@ export type Query = {
    * o filme só entra no banco quando o usuário age sobre ele. query: de 2 a 100 caracteres.
    */
   searchMovies: MovieSearchPage;
+  /**
+   * Busca apenas entre os amigos que o usuário autenticado segue (por nome ou @username, 1 a 60
+   * caracteres). Requer autenticação. Usado para recomendar filmes sem permitir spam.
+   */
+  searchMyFriends: UserPage;
   /**
    * Busca usuários para seguir, por nome ou @username (de 2 a 60 caracteres; ignora maiúsculas e
    * acentos), sem o próprio usuário. Requer autenticação. Paginação como userActivity.
@@ -644,6 +682,13 @@ export type QuerySearchMoviesArgs = {
 };
 
 
+export type QuerySearchMyFriendsArgs = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  query: Scalars['String']['input'];
+};
+
+
 export type QuerySearchUsersArgs = {
   limit?: InputMaybe<Scalars['Int']['input']>;
   offset?: InputMaybe<Scalars['Int']['input']>;
@@ -682,6 +727,13 @@ export type RankedMovie = {
   position: Scalars['Int']['output'];
   /** Nota (1–10) que o dono do ranking deu ao filme, se deu (e é pública). */
   rating?: Maybe<Scalars['Int']['output']>;
+};
+
+export type RecommendMovieInput = {
+  /** ID do amigo seguido que receberá a indicação. */
+  friend_id: Scalars['ID']['input'];
+  /** ID do TMDB. */
+  movie_id_from_api: Scalars['ID']['input'];
 };
 
 export type RegisterInput = {
@@ -911,6 +963,7 @@ export type ResolversTypes = {
   Mutation: ResolverTypeWrapper<Record<PropertyKey, never>>;
   Query: ResolverTypeWrapper<Record<PropertyKey, never>>;
   RankedMovie: ResolverTypeWrapper<RankedMovieParent>;
+  RecommendMovieInput: RecommendMovieInput;
   RegisterInput: RegisterInput;
   RequestPasswordResetInput: RequestPasswordResetInput;
   ResetPasswordInput: ResetPasswordInput;
@@ -957,6 +1010,7 @@ export type ResolversParentTypes = {
   Mutation: Record<PropertyKey, never>;
   Query: Record<PropertyKey, never>;
   RankedMovie: RankedMovieParent;
+  RecommendMovieInput: RecommendMovieInput;
   RegisterInput: RegisterInput;
   RequestPasswordResetInput: RequestPasswordResetInput;
   ResetPasswordInput: ResetPasswordInput;
@@ -974,6 +1028,7 @@ export type ResolversParentTypes = {
 export type ActivityResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Activity'] = ResolversParentTypes['Activity']> = {
   created_at?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  liked?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   movie?: Resolver<Maybe<ResolversTypes['Movie']>, ParentType, ContextType>;
   rating?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   target_user?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType>;
@@ -1129,18 +1184,21 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   createReview?: Resolver<ResolversTypes['Review'], ParentType, ContextType, RequireFields<MutationCreateReviewArgs, 'input'>>;
   createUser?: Resolver<ResolversTypes['User'], ParentType, ContextType, RequireFields<MutationCreateUserArgs, 'input'>>;
   followUser?: Resolver<ResolversTypes['User'], ParentType, ContextType, RequireFields<MutationFollowUserArgs, 'user_id'>>;
+  likeRecommendation?: Resolver<ResolversTypes['Activity'], ParentType, ContextType, RequireFields<MutationLikeRecommendationArgs, 'activity_id'>>;
   likeReview?: Resolver<ResolversTypes['Review'], ParentType, ContextType, RequireFields<MutationLikeReviewArgs, 'review_id'>>;
   login?: Resolver<ResolversTypes['AuthPayload'], ParentType, ContextType, RequireFields<MutationLoginArgs, 'email' | 'password'>>;
   logout?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   markMovieAsFavorite?: Resolver<ResolversTypes['UserMoviePayload'], ParentType, ContextType, RequireFields<MutationMarkMovieAsFavoriteArgs, 'input'>>;
   markMovieAsMovieToBeWatched?: Resolver<ResolversTypes['UserMoviePayload'], ParentType, ContextType, RequireFields<MutationMarkMovieAsMovieToBeWatchedArgs, 'input'>>;
   markMovieAsWatched?: Resolver<ResolversTypes['UserMoviePayload'], ParentType, ContextType, RequireFields<MutationMarkMovieAsWatchedArgs, 'input'>>;
+  recommendMovieToFriend?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationRecommendMovieToFriendArgs, 'input'>>;
   refreshToken?: Resolver<ResolversTypes['AuthPayload'], ParentType, ContextType>;
   removeMovieFromRanking?: Resolver<Array<ResolversTypes['RankedMovie']>, ParentType, ContextType, RequireFields<MutationRemoveMovieFromRankingArgs, 'input'>>;
   reorderMovieRanking?: Resolver<Array<ResolversTypes['RankedMovie']>, ParentType, ContextType, RequireFields<MutationReorderMovieRankingArgs, 'movie_ids'>>;
   requestPasswordReset?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationRequestPasswordResetArgs, 'input'>>;
   resetPassword?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationResetPasswordArgs, 'input'>>;
   unfollowUser?: Resolver<ResolversTypes['User'], ParentType, ContextType, RequireFields<MutationUnfollowUserArgs, 'user_id'>>;
+  unlikeRecommendation?: Resolver<ResolversTypes['Activity'], ParentType, ContextType, RequireFields<MutationUnlikeRecommendationArgs, 'activity_id'>>;
   unlikeReview?: Resolver<ResolversTypes['Review'], ParentType, ContextType, RequireFields<MutationUnlikeReviewArgs, 'review_id'>>;
   unmarkMovieAsFavorite?: Resolver<ResolversTypes['UserMoviePayload'], ParentType, ContextType, RequireFields<MutationUnmarkMovieAsFavoriteArgs, 'input'>>;
   unmarkMovieAsMovieToBeWatched?: Resolver<ResolversTypes['UserMoviePayload'], ParentType, ContextType, RequireFields<MutationUnmarkMovieAsMovieToBeWatchedArgs, 'input'>>;
@@ -1169,6 +1227,7 @@ export type QueryResolvers<ContextType = GraphQLContext, ParentType extends Reso
   relatedMovies?: Resolver<Array<ResolversTypes['MovieSearchResult']>, ParentType, ContextType, RequireFields<QueryRelatedMoviesArgs, 'movie_id'>>;
   reviewsByUser?: Resolver<ResolversTypes['ReviewPage'], ParentType, ContextType, RequireFields<QueryReviewsByUserArgs, 'user_id'>>;
   searchMovies?: Resolver<ResolversTypes['MovieSearchPage'], ParentType, ContextType, RequireFields<QuerySearchMoviesArgs, 'query'>>;
+  searchMyFriends?: Resolver<ResolversTypes['UserPage'], ParentType, ContextType, RequireFields<QuerySearchMyFriendsArgs, 'query'>>;
   searchUsers?: Resolver<ResolversTypes['UserPage'], ParentType, ContextType, RequireFields<QuerySearchUsersArgs, 'query'>>;
   userActivity?: Resolver<ResolversTypes['ActivityPage'], ParentType, ContextType, RequireFields<QueryUserActivityArgs, 'user_id'>>;
   userByUsername?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType, RequireFields<QueryUserByUsernameArgs, 'username'>>;

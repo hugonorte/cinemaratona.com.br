@@ -148,7 +148,11 @@
       "follow": "Añadió a {user} como amigo",
       "ranking": "Añadió la película {movie} al ranking",
       "reviewLike": "Le gustó la reseña de {user} sobre la película {movie}",
-      "reviewLiked": "Recibió un me gusta de {user} en la reseña de la película {movie}"
+      "reviewLiked": "Recibió un me gusta de {user} en la reseña de la película {movie}",
+      "recommendation": "El usuario {user} te recomendó la película {movie}.",
+      "recLiked": "El usuario {user} le dio me gusta a tu recomendación",
+      "likeRecommendation": "Me gusta la recomendación",
+      "unlikeRecommendation": "Quitar me gusta a la recomendación"
     },
     "empty": {
       "feedOwn": "Tu historial aparece aquí: marca favoritas, puntúa y sigue a otros cinéfilos.",
@@ -338,7 +342,18 @@
       "markFavorite": "Marcar como favorita",
       "favorited": "Favorita",
       "addToList": "Quiero verla",
-      "listed": "En tu lista"
+      "rewatch": "Quiero volver a verla",
+      "listed": "En tu lista",
+      "recommend": "Recomendar esta película"
+    },
+    "recommend": {
+      "title": "Recomienda la película {title} a un amigo.",
+      "searchLabel": "Escribe el nombre de un amigo para compartir esta película",
+      "searchPlaceholder": "Nombre de un amigo",
+      "hint": "Escribe el nombre de un amigo que sigues.",
+      "loading": "Buscando amigos…",
+      "noResults": "No se encontraron amigos para \"{query}\".",
+      "submit": "Enviar recomendación"
     },
     "review": {
       "title": "Puntúa esta película",
@@ -373,7 +388,8 @@
     "watched": "¡\"{title}\" marcada como vista!",
     "unwatched": "\"{title}\" ya no está entre las vistas.",
     "removedFromList": "\"{title}\" salió de tu lista.",
-    "loginToLike": "Inicia sesión para dar me gusta a reseñas."
+    "loginToLike": "Inicia sesión para dar me gusta a reseñas.",
+    "recommended": "¡Recomendaste \"{title}\" a {name}!"
   },
   "footer": {
     "tagline": "La red social hecha por y para amantes del cine.",

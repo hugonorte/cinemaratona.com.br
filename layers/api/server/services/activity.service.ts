@@ -6,6 +6,7 @@ import { and, desc, eq, gte, isNull } from 'drizzle-orm'
 import { getDb } from '../db/client.ts'
 import { userActivities } from '../db/schema.ts'
 import type { ActivityRow, ActivityType, Visibility } from '../db/schema.ts'
+import { forbidden, MESSAGES, notFound } from '../graphql/errors.ts'
 import type { Page } from '../graphql/validation.ts'
 import { uuidv7 } from '../lib/ids.ts'
 import { toPage } from '../lib/pagination.ts'
@@ -68,4 +69,45 @@ export async function listActivities(ownerId: string, viewerId: string | null, p
     .limit(page.limit + 1)
     .offset(page.offset)
   return toPage(rows, page.limit)
+}
+
+async function requireOwnRecommendation(activityId: string, viewerId: string): Promise<ActivityRow> {
+  const [row] = await getDb()
+    .select()
+    .from(userActivities)
+    .where(eq(userActivities.id, activityId))
+    .limit(1)
+  if (!row || row.type !== 'recommendation') throw notFound(MESSAGES.activityNotFound)
+  if (row.userId !== viewerId) throw forbidden(MESSAGES.cannotLikeRecommendation)
+  return row
+}
+
+/**
+ * Destinatário curte a indicação recebida (idempotente). Na primeira curtida, registra no feed
+ * de quem enviou a indicação (privado para o remetente).
+ */
+export async function likeRecommendation(activityId: string, viewerId: string): Promise<ActivityRow> {
+  const row = await requireOwnRecommendation(activityId, viewerId)
+  if (!row.liked) {
+    await getDb().update(userActivities).set({ liked: true }).where(eq(userActivities.id, activityId))
+    if (row.targetUserId) {
+      await recordActivity({
+        userId: row.targetUserId,
+        type: 'rec_liked',
+        movieId: row.movieId,
+        targetUserId: viewerId,
+        visibility: 'private',
+      })
+    }
+  }
+  return { ...row, liked: true }
+}
+
+/** Destinatário desfaz a curtida da indicação recebida (idempotente). */
+export async function unlikeRecommendation(activityId: string, viewerId: string): Promise<ActivityRow> {
+  const row = await requireOwnRecommendation(activityId, viewerId)
+  if (row.liked) {
+    await getDb().update(userActivities).set({ liked: false }).where(eq(userActivities.id, activityId))
+  }
+  return { ...row, liked: false }
 }

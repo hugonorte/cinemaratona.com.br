@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /** Ações do filme abaixo do pôster: assistido, favorito e lista "quero assistir" (alternam). */
 defineProps<{ watched: boolean, favorite: boolean, listed: boolean }>()
-defineEmits<{ watched: [], favorite: [], listed: [] }>()
+defineEmits<{ watched: [], favorite: [], listed: [], recommend: [] }>()
 const { t } = useI18n()
 </script>
 
@@ -43,7 +43,19 @@ const { t } = useI18n()
       @click="$emit('listed')"
     >
       <BaseIcon name="bookmark" :filled="listed" :size="17" />
-      {{ listed ? t('moviePage.actions.listed') : t('moviePage.actions.addToList') }}
+      {{ listed ? t('moviePage.actions.listed') : (watched ? t('moviePage.actions.rewatch') : t('moviePage.actions.addToList')) }}
+    </BaseButton>
+
+    <BaseButton
+      v-if="watched"
+      block
+      variant="outline"
+      class="movie-actions__button"
+      data-cy="movie-recommend"
+      @click="$emit('recommend')"
+    >
+      <BaseIcon name="share" :size="17" />
+      {{ t('moviePage.actions.recommend') }}
     </BaseButton>
   </div>
 </template>

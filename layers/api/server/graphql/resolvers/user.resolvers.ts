@@ -1,7 +1,7 @@
 import { fromGraphqlLocale, isSupportedLocale, toGraphqlLocale } from '../../lib/locale.ts'
 import { enforceRateLimit } from '../../lib/ratelimit.ts'
 import { recordActivity } from '../../services/activity.service.ts'
-import { follow, listFollowingPage, unfollow } from '../../services/friendship.service.ts'
+import { follow, listFollowingPage, searchFollowing, unfollow } from '../../services/friendship.service.ts'
 import { findUserByUsername, searchUsers, updateUserLocale } from '../../services/user.service.ts'
 import { requireViewer } from '../context.ts'
 import type { GraphQLContext } from '../context.ts'
@@ -14,6 +14,11 @@ const userSearchSchema = z
   .string()
   .transform(v => v.trim().replace(/\s+/g, ' '))
   .refine(v => v.replace(/^@/, '').length >= 2 && v.length <= 60, MESSAGES.invalidUserSearch)
+
+const friendSearchSchema = z
+  .string()
+  .transform(v => v.trim().replace(/\s+/g, ' '))
+  .refine(v => v.replace(/^@/, '').length >= 1 && v.length <= 60, MESSAGES.invalidFriendSearch)
 
 async function requireUser(ctx: GraphQLContext, id: string) {
   const user = await ctx.loaders.userById.load(id)
@@ -37,6 +42,15 @@ export const userResolvers: Resolvers = {
       const term = parseInput(userSearchSchema, args.query)
       const page = parseInput(pageSchema, { offset: args.offset, limit: args.limit })
       const r = await searchUsers(term, viewer.id, page)
+      for (const u of r.items) ctx.loaders.userById.prime(u.id, u)
+      return { total: r.total, items: r.items, has_more: r.hasMore }
+    },
+    async searchMyFriends(_parent, args, ctx) {
+      const viewer = requireViewer(ctx)
+      await enforceRateLimit('searchUsersUser', viewer.id)
+      const term = parseInput(friendSearchSchema, args.query)
+      const page = parseInput(pageSchema, { offset: args.offset, limit: args.limit })
+      const r = await searchFollowing(viewer.id, term, page)
       for (const u of r.items) ctx.loaders.userById.prime(u.id, u)
       return { total: r.total, items: r.items, has_more: r.hasMore }
     },

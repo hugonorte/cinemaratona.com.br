@@ -148,7 +148,11 @@
       "follow": "Added {user} as a friend",
       "ranking": "Added {movie} to the ranking",
       "reviewLike": "Liked {user}'s review of {movie}",
-      "reviewLiked": "Got a like from {user} on the review of {movie}"
+      "reviewLiked": "Got a like from {user} on the review of {movie}",
+      "recommendation": "User {user} recommended the movie {movie} to you.",
+      "recLiked": "User {user} liked your recommendation",
+      "likeRecommendation": "Like recommendation",
+      "unlikeRecommendation": "Unlike recommendation"
     },
     "empty": {
       "feedOwn": "Your history shows up here: favorite, rate and follow other movie lovers.",
@@ -338,7 +342,18 @@
       "markFavorite": "Mark as favorite",
       "favorited": "Favorite",
       "addToList": "Want to watch",
-      "listed": "In your list"
+      "rewatch": "Want to rewatch",
+      "listed": "In your list",
+      "recommend": "Recommend this movie"
+    },
+    "recommend": {
+      "title": "Recommend the movie {title} to a friend.",
+      "searchLabel": "Type a friend's name to share this movie",
+      "searchPlaceholder": "Friend's name",
+      "hint": "Type the name of a friend you follow.",
+      "loading": "Searching friends…",
+      "noResults": "No friends found for \"{query}\".",
+      "submit": "Send recommendation"
     },
     "review": {
       "title": "Rate this movie",
@@ -373,7 +388,8 @@
     "watched": "\"{title}\" marked as watched!",
     "unwatched": "\"{title}\" is no longer marked as watched.",
     "removedFromList": "\"{title}\" was removed from your list.",
-    "loginToLike": "Sign in to like reviews."
+    "loginToLike": "Sign in to like reviews.",
+    "recommended": "You recommended \"{title}\" to {name}!"
   },
   "footer": {
     "tagline": "The social network made by and for movie lovers.",

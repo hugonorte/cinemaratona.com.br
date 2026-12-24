@@ -1,4 +1,4 @@
-import { and, count, eq, inArray, or } from 'drizzle-orm'
+import { and, asc, count, eq, inArray, like, or, sql } from 'drizzle-orm'
 import { getDb } from '../db/client.ts'
 import { friendRecommendations, friendships, users } from '../db/schema.ts'
 import type { UserRow } from '../db/schema.ts'
@@ -80,6 +80,49 @@ export async function listFollowingPage(ownerId: string, page: Page): Promise<Pa
 export const followingCounts = (ids: readonly string[]) => countEdges(ids, 'userId')
 /** Quantos seguidores cada usuário tem. */
 export const followerCounts = (ids: readonly string[]) => countEdges(ids, 'friendId')
+
+/** Escapa os curingas do LIKE (% e _) e a própria barra. */
+function likeEscape(value: string): string {
+  return value.replace(/[\\%_]/g, c => `\\${c}`)
+}
+
+/**
+ * Busca apenas entre os amigos que `viewerId` segue (status `accepted`), por nome ou username.
+ * Nunca retorna usuários fora da rede de quem `viewerId` segue.
+ */
+export async function searchFollowing(
+  viewerId: string,
+  term: string,
+  page: Page,
+): Promise<PageResult<UserRow> & { total: number }> {
+  const pattern = `%${likeEscape(term)}%`
+  const handle = term.replace(/^@/, '').toLowerCase()
+  const where = and(
+    eq(friendships.status, 'accepted'),
+    eq(friendships.userId, viewerId),
+    or(like(users.name, pattern), like(users.username, `%${likeEscape(handle)}%`)),
+  )
+  const [[totals], rows] = await Promise.all([
+    getDb()
+      .select({ n: count() })
+      .from(friendships)
+      .innerJoin(users, eq(users.id, friendships.friendId))
+      .where(where),
+    getDb()
+      .select({ u: users })
+      .from(friendships)
+      .innerJoin(users, eq(users.id, friendships.friendId))
+      .where(where)
+      .orderBy(
+        sql`case when ${users.username} = ${handle} then 0 when ${users.username} like ${`${likeEscape(handle)}%`} then 1 else 2 end`,
+        asc(users.name),
+        asc(users.id),
+      )
+      .limit(page.limit + 1)
+      .offset(page.offset),
+  ])
+  return { total: Number(totals?.n ?? 0), ...toPage(rows.map(r => r.u), page.limit) }
+}
 
 /** Quais de `targetIds` o `followerId` segue. */
 export async function followedAmong(followerId: string, targetIds: readonly string[]): Promise<Set<string>> {

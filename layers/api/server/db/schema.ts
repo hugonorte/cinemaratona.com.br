@@ -264,6 +264,7 @@ export const userActivities = mysqlTable('user_activities', {
   movieId: tmdbId('movie_id').references(() => movies.tmdbId, { onDelete: 'cascade' }),
   targetUserId: uuid('target_user_id').references(() => users.id, { onDelete: 'cascade' }),
   rating: tinyint('rating', { unsigned: true }),
+  liked: boolean('liked').notNull().default(false),
   visibility: varchar('visibility', { length: 16 }).notNull().default('public'),
   createdAt: timestamp('created_at').notNull(),
 }, t => [
@@ -276,7 +277,7 @@ export const userActivities = mysqlTable('user_activities', {
  * review_like: quem curtiu (target_user = autor); review_liked: o autor recebeu a curtida
  * (target_user = quem curtiu). Os dois com o filme da review.
  */
-export const ACTIVITY_TYPES = ['favorite', 'watched', 'to_watch', 'review', 'rating', 'follow', 'ranking', 'review_like', 'review_liked'] as const
+export const ACTIVITY_TYPES = ['favorite', 'watched', 'to_watch', 'review', 'rating', 'follow', 'ranking', 'review_like', 'review_liked', 'recommendation', 'rec_liked'] as const
 export type ActivityType = (typeof ACTIVITY_TYPES)[number]
 
 /** Nota de 1 a 10 (reviews.rating). */

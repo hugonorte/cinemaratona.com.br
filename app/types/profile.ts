@@ -48,7 +48,7 @@ export interface RatedMovie extends ReviewLikes {
   movie: Movie
 }
 
-export type ActivityType = 'FAVORITE' | 'WATCHED' | 'TO_WATCH' | 'REVIEW' | 'RATING' | 'FOLLOW' | 'RANKING' | 'REVIEW_LIKE' | 'REVIEW_LIKED'
+export type ActivityType = 'FAVORITE' | 'WATCHED' | 'TO_WATCH' | 'REVIEW' | 'RATING' | 'FOLLOW' | 'RANKING' | 'REVIEW_LIKE' | 'REVIEW_LIKED' | 'RECOMMENDATION' | 'REC_LIKED'
 
 /** Um item do histórico (feed). */
 export interface Activity {
@@ -56,6 +56,7 @@ export interface Activity {
   type: ActivityType
   created_at: string
   rating: number | null
+  liked?: boolean
   movie: Movie | null
   target_user: { id: string, name: string, username: string } | null
 }
