@@ -25,20 +25,27 @@ async function expiredAccessToken(userId: string): Promise<string> {
 }
 
 describe('createUser', () => {
-  it('cria usuário com e-mail normalizado e locale do idioma da requisição', async () => {
+  it('cria usuário com username e e-mail normalizados e locale do idioma da requisição', async () => {
     const client = new TestClient()
     const res = await client.gql(Q.createUser, {
-      input: { name: '  Ana Teste  ', email: '  ANA.Teste@Example.TEST ', password: 'senha-segura-123' },
+      input: {
+        name: '  Ana Teste  ',
+        username: '  Ana_Teste99  ',
+        email: '  ANA.Teste@Example.TEST ',
+        password: 'SenhaSegura123!',
+        password_confirmation: 'SenhaSegura123!',
+      },
     }, { 'x-locale': 'es-ES' })
     expect(res.body.errors).toBeUndefined()
     const user = res.body.data.createUser
     expect(user.id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-7/)
     expect(user.name).toBe('Ana Teste')
+    expect(user.username).toBe('ana_teste99')
     // Não há login automático: quem pergunta é anônimo, então email/locale vêm null.
     expect(user.email).toBeNull()
     expect(res.setCookies).toHaveLength(0)
-    const [row] = await rows('SELECT email, locale, password_hash FROM users WHERE id = ?', [user.id])
-    expect(row).toMatchObject({ email: 'ana.teste@example.test', locale: 'es-ES' })
+    const [row] = await rows('SELECT email, username, locale, password_hash FROM users WHERE id = ?', [user.id])
+    expect(row).toMatchObject({ email: 'ana.teste@example.test', username: 'ana_teste99', locale: 'es-ES' })
     expect(row!.password_hash).toMatch(/^\$2[ab]\$/)
     expect(user.created_at).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/)
   })
@@ -46,7 +53,13 @@ describe('createUser', () => {
   it('locale explícito vence o idioma da requisição', async () => {
     const client = new TestClient()
     const res = await client.gql(Q.createUser, {
-      input: { name: 'Bia', email: `bia.${Date.now()}@example.test`, password: 'senha-segura-123', locale: 'EN_US' },
+      input: {
+        name: 'Bia',
+        username: `bia_${Date.now()}`,
+        email: `bia.${Date.now()}@example.test`,
+        password: 'SenhaSegura123!',
+        locale: 'EN_US',
+      },
     }, { 'x-locale': 'es-ES' })
     const [row] = await rows('SELECT locale FROM users WHERE id = ?', [res.body.data.createUser.id])
     expect(row!.locale).toBe('en-US')
@@ -55,43 +68,76 @@ describe('createUser', () => {
   it('e-mail já existente → CONFLICT "E-mail já cadastrado."', async () => {
     const client = new TestClient()
     const user = await registerUser(client)
-    const res = await client.gql(Q.createUser, { input: { name: 'Outro', email: user.email.toUpperCase(), password: 'senha-segura-123' } })
+    const res = await client.gql(Q.createUser, {
+      input: {
+        name: 'Outro',
+        username: `outro_${crypto.randomUUID().slice(0, 6)}`,
+        email: user.email.toUpperCase(),
+        password: 'SenhaSegura123!',
+      },
+    })
     expect(res.status).toBe(409)
     expect(res.body.errors![0]).toMatchObject({ message: 'E-mail já cadastrado.', extensions: { code: 'CONFLICT' } })
   })
 
+  it('username já existente (case-insensitive) → USERNAME_TAKEN (HTTP 409)', async () => {
+    const client = new TestClient()
+    const user = await registerUser(client, { username: 'cine_unico' })
+    const res = await client.gql(Q.createUser, {
+      input: {
+        name: 'Outro',
+        username: user.username.toUpperCase(),
+        email: `outro.${Date.now()}@example.test`,
+        password: 'SenhaSegura123!',
+      },
+    })
+    expect(res.status).toBe(409)
+    expect(res.body.errors![0]).toMatchObject({
+      message: 'Este nome de usuário já existe no banco de dados do site. Escolha outro nome.',
+      extensions: { code: 'USERNAME_TAKEN' },
+    })
+  })
+
   it.each([
-    [{ name: '   ', email: 'x@example.test', password: 'senha-segura-123' }, 'nome vazio'],
-    [{ name: 'Xavier', email: 'nao-e-email', password: 'senha-segura-123' }, 'e-mail inválido'],
-    [{ name: 'Xavier', email: 'x2@example.test', password: 'curta' }, 'senha curta'],
-    [{ name: 'Xavier', email: 'x3@example.test', password: 'a'.repeat(73) }, 'senha > 72 bytes'],
-    [{ name: 'n'.repeat(256), email: 'x4@example.test', password: 'senha-segura-123' }, 'nome longo'],
-    [{ name: '  Al  ', email: 'x5@example.test', password: 'senha-segura-123' }, 'nome com 2 caracteres'],
-    [{ name: 'Zé!', email: 'x6@example.test', password: 'senha-segura-123' }, 'username gerado com 2 caracteres'],
-  ])('validação → BAD_USER_INPUT (%#: %s)', async (input) => {
+    [{ name: '   ', username: 'valido_1', email: 'x@example.test', password: 'SenhaSegura123!' }, 'nome vazio'],
+    [{ name: 'Xavier', username: 'valido_2', email: 'nao-e-email', password: 'SenhaSegura123!' }, 'e-mail inválido'],
+    [{ name: 'Xavier', username: 'valido_3', email: 'x2@example.test', password: 'Curta1!' }, 'senha curta'],
+    [{ name: 'Xavier', username: 'valido_4', email: 'x2b@example.test', password: 'senha-sem-maiuscula-1!' }, 'senha sem maiúscula'],
+    [{ name: 'Xavier', username: 'valido_5', email: 'x2c@example.test', password: 'SenhaSemNumero!' }, 'senha sem número'],
+    [{ name: 'Xavier', username: 'valido_6', email: 'x2d@example.test', password: 'SenhaSemEspecial123' }, 'senha sem especial'],
+    [{ name: 'Xavier', username: 'valido_7', email: 'x2e@example.test', password: 'SenhaSegura123!', password_confirmation: 'OutraSenha123!' }, 'confirmação diferente'],
+    [{ name: 'Xavier', username: 'valido_8', email: 'x3@example.test', password: `A1!${'a'.repeat(70)}` }, 'senha > 72 bytes'],
+    [{ name: 'n'.repeat(256), username: 'valido_9', email: 'x4@example.test', password: 'SenhaSegura123!' }, 'nome longo'],
+    [{ name: '  Al  ', username: 'valido_10', email: 'x5@example.test', password: 'SenhaSegura123!' }, 'nome com 2 caracteres'],
+    [{ name: 'Xavier', username: 'ab', email: 'x6@example.test', password: 'SenhaSegura123!' }, 'username curto'],
+    [{ name: 'Xavier', username: '123abc', email: 'x7@example.test', password: 'SenhaSegura123!' }, 'username começa com número'],
+    [{ name: 'Xavier', username: 'admin', email: 'x8@example.test', password: 'SenhaSegura123!' }, 'username reservado'],
+  ])('validação → BAD_USER_INPUT (%#: %s)', async (input, _label) => {
     const res = await new TestClient().gql(Q.createUser, { input })
     expect(res.status).toBe(400)
     expect(res.body.errors![0]!.extensions).toMatchObject({ code: 'BAD_USER_INPUT' })
   })
 })
 
-describe('createUser: tamanho mínimo de nome e username', () => {
-  it.each([
-    ['  Al  ', 'O nome deve ter ao menos 3 caracteres.'],
-    ['Zé!', 'O nome precisa ter ao menos 3 letras ou números para gerar o nome de usuário.'],
-  ])('nome %j → mensagem específica', async (name, message) => {
-    const res = await new TestClient().gql(Q.createUser, {
-      input: { name, email: `curto.${crypto.randomUUID().slice(0, 8)}@example.test`, password: 'senha-segura-123' },
-    })
-    expect(res.body.errors![0]).toMatchObject({ message, extensions: { code: 'BAD_USER_INPUT' } })
+describe('checkUsernameAvailability', () => {
+  it('retorna true para username livre e false para username já cadastrado (case-insensitive)', async () => {
+    const client = new TestClient()
+    await registerUser(client, { username: 'maratona_top' })
+
+    const free = await client.gql(Q.checkUsernameAvailability, { username: 'maratona_livre' })
+    expect(free.status).toBe(200)
+    expect(free.body.data.checkUsernameAvailability).toBe(true)
+
+    const taken = await client.gql(Q.checkUsernameAvailability, { username: 'MARATONA_TOP' })
+    expect(taken.status).toBe(200)
+    expect(taken.body.data.checkUsernameAvailability).toBe(false)
   })
 
-  it('nome com 3 caracteres gera username de 3 e cria', async () => {
-    const res = await new TestClient().gql(`mutation($input: RegisterInput!) { createUser(input: $input) { username } }`, {
-      input: { name: 'Ana', email: `ana3.${Date.now()}@example.test`, password: 'senha-segura-123' },
-    })
-    expect(res.body.errors).toBeUndefined()
-    expect(res.body.data.createUser.username).toMatch(/^ana(-\d+)?$/)
+  it('rejeita formato inválido ou username reservado com BAD_USER_INPUT', async () => {
+    const client = new TestClient()
+    const res = await client.gql(Q.checkUsernameAvailability, { username: 'admin' })
+    expect(res.status).toBe(400)
+    expect(res.body.errors![0]!.extensions).toMatchObject({ code: 'BAD_USER_INPUT' })
   })
 })
 
@@ -100,9 +146,10 @@ describe('createUser: armadilhas anti-bot', () => {
     [{ website: 'https://spam.example', form_elapsed_ms: 8000 }, 'honeypot preenchido'],
     [{ website: '', form_elapsed_ms: 400 }, 'enviado em menos de 2 s'],
   ])('%o → BAD_USER_INPUT e nenhum usuário criado (%s)', async (trap, _caso) => {
-    const email = `bot.${crypto.randomUUID().slice(0, 8)}@example.test`
+    const suffix = crypto.randomUUID().slice(0, 8)
+    const email = `bot.${suffix}@example.test`
     const res = await new TestClient().gql(Q.createUser, {
-      input: { name: 'Bot', email, password: 'senha-segura-123', ...trap },
+      input: { name: 'Bot', username: `bot_${suffix}`, email, password: 'SenhaSegura123!', ...trap },
     })
     expect(res.status).toBe(400)
     expect(res.body.errors![0]).toMatchObject({
@@ -113,8 +160,9 @@ describe('createUser: armadilhas anti-bot', () => {
   })
 
   it('honeypot vazio e tempo humano → cria normalmente', async () => {
+    const suffix = crypto.randomUUID().slice(0, 8)
     const res = await new TestClient().gql(Q.createUser, {
-      input: { name: 'Pessoa', email: `humana.${Date.now()}@example.test`, password: 'senha-segura-123', website: '', form_elapsed_ms: 9000 },
+      input: { name: 'Pessoa', username: `humana_${suffix}`, email: `humana.${suffix}@example.test`, password: 'SenhaSegura123!', website: '', form_elapsed_ms: 9000 },
     })
     expect(res.body.errors).toBeUndefined()
     expect(res.body.data.createUser.id).toBeTruthy()
@@ -321,7 +369,14 @@ describe('rate limit de createUser', () => {
   it('6ª criação por IP em uma hora → RATE_LIMITED', async () => {
     const client = new TestClient(undefined, '192.0.2.200')
     for (let i = 0; i < 5; i++) await registerUser(client)
-    const res = await client.gql(Q.createUser, { input: { name: 'Xavier', email: `rl.${Date.now()}@example.test`, password: 'senha-segura-123' } })
+    const res = await client.gql(Q.createUser, {
+      input: {
+        name: 'Xavier',
+        username: `xavier_${crypto.randomUUID().slice(0, 6)}`,
+        email: `rl.${Date.now()}@example.test`,
+        password: 'SenhaSegura123!',
+      },
+    })
     expect(res.status).toBe(429)
     expect(res.body.errors![0]!.extensions).toMatchObject({ code: 'RATE_LIMITED' })
   })

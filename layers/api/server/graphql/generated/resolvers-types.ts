@@ -451,6 +451,8 @@ export type Query = {
   checkUserFavoritedMovie?: Maybe<Scalars['Boolean']['output']>;
   /** true se o filme está na lista de assistidos de user_id e é visível para quem pergunta. */
   checkUserWatchedMovie?: Maybe<Scalars['Boolean']['output']>;
+  /** true se o nome de usuário escolhido está livre para cadastro (sujeito a rate limit e regras de formato). */
+  checkUsernameAvailability: Scalars['Boolean']['output'];
   /** Filmes favoritos de user_id, do mais recente para o mais antigo. Paginação como userActivity. */
   favoriteMoviesByUser: MoviePage;
   /** Quem user_id segue (amigos), por nome. Público. Paginação como userActivity. */
@@ -543,6 +545,11 @@ export type QueryCheckUserFavoritedMovieArgs = {
 export type QueryCheckUserWatchedMovieArgs = {
   movie_id: Scalars['ID']['input'];
   user_id: Scalars['ID']['input'];
+};
+
+
+export type QueryCheckUsernameAvailabilityArgs = {
+  username: Scalars['String']['input'];
 };
 
 
@@ -671,6 +678,11 @@ export type RegisterInput = {
   locale?: InputMaybe<Locale>;
   name: Scalars['String']['input'];
   password: Scalars['String']['input'];
+  /** Opcional em chamadas diretas da API; quando enviado, deve ser idêntico a password. */
+  password_confirmation?: InputMaybe<Scalars['String']['input']>;
+  /** Token do Cloudflare Turnstile (obrigatório quando TURNSTILE_SECRET_KEY está configurado). */
+  turnstile_token?: InputMaybe<Scalars['String']['input']>;
+  username: Scalars['String']['input'];
   /** Reservado: deve ficar vazio ou ser omitido. */
   website?: InputMaybe<Scalars['String']['input']>;
 };
@@ -737,7 +749,7 @@ export type User = {
   name: Scalars['String']['output'];
   recommendations: Array<FriendRecommendation>;
   updated_at: Scalars['String']['output'];
-  /** Identificador público e único do perfil: [a-z0-9-], até 30 caracteres. */
+  /** Identificador público e único do perfil: [a-z0-9_-], até 30 caracteres. */
   username: Scalars['String']['output'];
 };
 
@@ -1109,6 +1121,7 @@ export type QueryResolvers<ContextType = GraphQLContext, ParentType extends Reso
   checkUserAddedMovieToList?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<QueryCheckUserAddedMovieToListArgs, 'movie_id' | 'user_id'>>;
   checkUserFavoritedMovie?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<QueryCheckUserFavoritedMovieArgs, 'movie_id' | 'user_id'>>;
   checkUserWatchedMovie?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<QueryCheckUserWatchedMovieArgs, 'movie_id' | 'user_id'>>;
+  checkUsernameAvailability?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<QueryCheckUsernameAvailabilityArgs, 'username'>>;
   favoriteMoviesByUser?: Resolver<ResolversTypes['MoviePage'], ParentType, ContextType, RequireFields<QueryFavoriteMoviesByUserArgs, 'user_id'>>;
   followingByUser?: Resolver<ResolversTypes['UserPage'], ParentType, ContextType, RequireFields<QueryFollowingByUserArgs, 'user_id'>>;
   getAllMoviesToBeWatched?: Resolver<ResolversTypes['MoviesToBeWatchedPayload'], ParentType, ContextType, RequireFields<QueryGetAllMoviesToBeWatchedArgs, 'user_id'>>;

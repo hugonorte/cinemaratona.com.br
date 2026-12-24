@@ -2,14 +2,14 @@ import { and, asc, count, eq, inArray, like, ne, or, sql } from 'drizzle-orm'
 import { getDb, mysqlErrorCode } from '../db/client.ts'
 import { users } from '../db/schema.ts'
 import type { UserRow } from '../db/schema.ts'
-import { conflict, MESSAGES } from '../graphql/errors.ts'
+import { conflict, MESSAGES, usernameTaken } from '../graphql/errors.ts'
 import { getEnv } from '../lib/env.ts'
 import { uuidv7 } from '../lib/ids.ts'
 import type { Locale } from '../lib/locale.ts'
 import { hashPassword } from '../lib/password.ts'
 import { toPage } from '../lib/pagination.ts'
 import type { PageResult } from '../lib/pagination.ts'
-import { nextFreeUsername, slugifyUsername } from '../lib/username.ts'
+import { nextFreeUsername, normalizeUsername, slugifyUsername } from '../lib/username.ts'
 
 export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase()
@@ -17,6 +17,7 @@ export function normalizeEmail(email: string): string {
 
 export interface CreateUserInput {
   name: string
+  username?: string
   email: string
   password: string
   locale: Locale
@@ -35,15 +36,45 @@ const isUsernameConflict = (error: unknown) =>
   mysqlErrorCode(error) === 'ER_DUP_ENTRY' && String((error as Error).message).includes('users_username_unique')
 
 /**
- * Cria o usuário (dados já validados pelo resolver). E-mail repetido → CONFLICT.
- * O username sai do nome ("Ana Souza" → ana-souza, ana-souza-2...); numa corrida pelo mesmo
- * username, tenta de novo com o próximo livre.
+ * Cria o usuário (dados já validados pelo resolver).
+ * - Quando `username` é escolhido no cadastro: valida disponibilidade antes do INSERT e também
+ *   trata violação da constraint UNIQUE (`users_username_unique`) em corrida concorrente,
+ *   retornando `USERNAME_TAKEN`.
+ * - Quando `username` é omitido (chamadas internas): gera a partir do nome com desempate.
+ * - E-mail repetido → CONFLICT.
  */
 export async function createUser(input: CreateUserInput): Promise<UserRow> {
   const now = new Date()
   const name = input.name.trim()
-  const base = slugifyUsername(name)
   const passwordHash = await hashPassword(input.password, getEnv().BCRYPT_COST)
+
+  if (input.username !== undefined) {
+    const username = normalizeUsername(input.username)
+    if (await findUserByUsername(username)) throw usernameTaken()
+
+    const row: UserRow = {
+      id: uuidv7(),
+      name,
+      username,
+      email: normalizeEmail(input.email),
+      emailVerifiedAt: null,
+      passwordHash,
+      locale: input.locale,
+      createdAt: now,
+      updatedAt: now,
+    }
+    try {
+      await getDb().insert(users).values(row)
+      return row
+    }
+    catch (error) {
+      if (isUsernameConflict(error)) throw usernameTaken()
+      if (mysqlErrorCode(error) === 'ER_DUP_ENTRY') throw conflict(MESSAGES.emailTaken)
+      throw error
+    }
+  }
+
+  const base = slugifyUsername(name)
   for (let attempt = 0; ; attempt++) {
     const row: UserRow = {
       id: uuidv7(),

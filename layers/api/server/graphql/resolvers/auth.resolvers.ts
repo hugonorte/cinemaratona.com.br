@@ -3,14 +3,24 @@ import { clearAuthCookies, readAuthCookies, setAuthCookies } from '../../lib/aut
 import { fromGraphqlLocale } from '../../lib/locale.ts'
 import { assertPasswordPolicy, PasswordPolicyError } from '../../lib/password.ts'
 import { detectBotTrap } from '../../lib/bot-trap.ts'
+import { getEnv } from '../../lib/env.ts'
 import { getLogger } from '../../lib/log.ts'
 import { enforceRateLimit, hashIdentifier } from '../../lib/ratelimit.ts'
-import { registerNameIssue } from '../../lib/username.ts'
+import { verifyTurnstileToken } from '../../lib/turnstile.ts'
+import { normalizeUsername, registerNameIssue, registerUsernameIssue } from '../../lib/username.ts'
 import { login, revokeSession, rotateRefresh } from '../../services/auth.service.ts'
-import { createUser } from '../../services/user.service.ts'
+import { createUser, findUserByUsername } from '../../services/user.service.ts'
 import { AppError, badInput, MESSAGES, unauthenticated } from '../errors.ts'
 import type { Resolvers } from '../generated/resolvers-types.ts'
 import { parseInput } from '../validation.ts'
+
+const registerUsernameSchema = z
+  .string()
+  .transform(normalizeUsername)
+  .superRefine((username, ctx) => {
+    const issue = registerUsernameIssue(username)
+    if (issue) ctx.addIssue({ code: 'custom', message: MESSAGES[issue] })
+  })
 
 const registerSchema = z.object({
   name: z
@@ -22,14 +32,28 @@ const registerSchema = z.object({
       const issue = registerNameIssue(name)
       if (issue) ctx.addIssue({ code: 'custom', message: MESSAGES[issue] })
     }),
+  username: registerUsernameSchema,
   email: z.string().trim().toLowerCase().pipe(z.email('E-mail inválido.').max(255, 'E-mail longo demais.')),
   password: z.string(),
+  password_confirmation: z.string().nullish(),
 })
 
 export const authResolvers: Resolvers = {
+  Query: {
+    async checkUsernameAvailability(_parent, { username }, ctx) {
+      await enforceRateLimit('checkUsernameIp', ctx.ip)
+      const normalized = parseInput(registerUsernameSchema, username)
+      const existing = await findUserByUsername(normalized)
+      return existing === null
+    },
+  },
+
   Mutation: {
     async createUser(_parent, { input }, ctx) {
       const data = parseInput(registerSchema, input)
+      if (data.password_confirmation != null && data.password_confirmation !== data.password) {
+        throw badInput(MESSAGES.passwordMismatch)
+      }
       try {
         assertPasswordPolicy(data.password)
       }
@@ -44,9 +68,22 @@ export const authResolvers: Resolvers = {
         getLogger().warn('register_bot_trap', { reason: trap, ipHash: await hashIdentifier(ctx.ip) })
         throw badInput(MESSAGES.registerRejected)
       }
+      const turnstileSecret = getEnv().TURNSTILE_SECRET_KEY
+      if (turnstileSecret) {
+        const verified = await verifyTurnstileToken({
+          secret: turnstileSecret,
+          token: input.turnstile_token ?? '',
+          ip: ctx.ip,
+        })
+        if (!verified) {
+          getLogger().warn('register_turnstile_failed', { ipHash: await hashIdentifier(ctx.ip) })
+          throw badInput(MESSAGES.turnstileFailed)
+        }
+      }
       // Não faz login automático (comportamento atual).
       return createUser({
         name: data.name,
+        username: data.username,
         email: data.email,
         password: data.password,
         locale: input.locale ? fromGraphqlLocale(input.locale) : ctx.locale,

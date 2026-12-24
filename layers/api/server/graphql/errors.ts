@@ -7,6 +7,7 @@ export const ERROR_STATUS = {
   BAD_USER_INPUT: 400,
   NOT_FOUND: 404,
   CONFLICT: 409,
+  USERNAME_TAKEN: 409,
   RATE_LIMITED: 429,
   TMDB_UNAVAILABLE: 503,
   INTERNAL_SERVER_ERROR: 500,
@@ -35,8 +36,16 @@ export const MESSAGES = {
   invalidRefresh: 'Invalid refresh token',
   rateLimited: 'Muitas tentativas. Tente novamente mais tarde.',
   emailTaken: 'E-mail já cadastrado.',
+  usernameTaken: 'Este nome de usuário já existe no banco de dados do site. Escolha outro nome.',
   nameTooShort: 'O nome deve ter ao menos 3 caracteres.',
-  usernameTooShort: 'O nome precisa ter ao menos 3 letras ou números para gerar o nome de usuário.',
+  usernameTooShort: 'O nome de usuário deve ter ao menos 3 caracteres.',
+  usernameTooLong: 'O nome de usuário deve ter no máximo 30 caracteres.',
+  usernameInvalidStart: 'O nome de usuário deve começar com uma letra (a-z).',
+  usernameInvalidChars: 'Use apenas letras minúsculas (a-z), números (0-9) e underline (_).',
+  usernameInvalidUnderscore: 'O nome de usuário não pode terminar com "_" nem conter "__".',
+  usernameReserved: 'Este nome de usuário é reservado. Escolha outro nome.',
+  passwordMismatch: 'As senhas informadas não conferem.',
+  turnstileFailed: 'Confirme a verificação de segurança e tente novamente.',
   registerRejected: 'Não foi possível concluir o cadastro. Tente novamente.',
   userNotFound: 'Usuário não encontrado.',
   movieNotFound: 'Filme não encontrado no TMDB.',
@@ -62,6 +71,7 @@ export const unauthenticated = (message: string = MESSAGES.unauthenticated) => n
 export const badInput = (message: string) => new AppError('BAD_USER_INPUT', message)
 export const notFound = (message: string) => new AppError('NOT_FOUND', message)
 export const conflict = (message: string) => new AppError('CONFLICT', message)
+export const usernameTaken = () => new AppError('USERNAME_TAKEN', MESSAGES.usernameTaken)
 export const rateLimited = () => new AppError('RATE_LIMITED', MESSAGES.rateLimited)
 export const tmdbUnavailable = () => new AppError('TMDB_UNAVAILABLE', MESSAGES.tmdbUnavailable)
 export const forbidden = (message: string) => new AppError('FORBIDDEN', message)

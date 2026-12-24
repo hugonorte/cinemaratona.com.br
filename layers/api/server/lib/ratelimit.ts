@@ -14,6 +14,8 @@ export const LIMITS = {
   loginIp: { tokens: 20, window: '15 m' },
   oauthIp: { tokens: 20, window: '15 m' },
   createUserIp: { tokens: 5, window: '1 h' },
+  /** Verificação de disponibilidade de username no cadastro (anti-enumeração). */
+  checkUsernameIp: { tokens: 15, window: '1 m' },
   refreshIp: { tokens: 30, window: '5 m' },
   tmdbFetchIp: { tokens: 60, window: '10 m' },
   /** Busca de filmes (campo de busca com espera entre teclas no frontend). */

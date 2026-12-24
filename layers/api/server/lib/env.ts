@@ -56,6 +56,9 @@ const schema = z.object({
 
   // Verificação de origem (Cloudflare Transform Rule → header X-Origin-Verify).
   ORIGIN_VERIFY_SECRET: z.string().min(32).optional(),
+
+  // Cloudflare Turnstile: validação anti-bot no cadastro (só no servidor).
+  TURNSTILE_SECRET_KEY: z.string().min(1).optional(),
 })
 
 type Parsed = z.infer<typeof schema>

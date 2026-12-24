@@ -11,9 +11,35 @@ export class PasswordPolicyError extends Error {
   }
 }
 
+export interface PasswordRulesStatus {
+  minLength: boolean
+  hasUppercase: boolean
+  hasNumber: boolean
+  hasSpecial: boolean
+}
+
+export function evaluatePasswordRules(password: string): PasswordRulesStatus {
+  return {
+    minLength: [...password].length >= PASSWORD_MIN_CHARS,
+    hasUppercase: /\p{Lu}/u.test(password),
+    hasNumber: /[0-9]/.test(password),
+    hasSpecial: /[^\p{L}\p{N}\s]/u.test(password),
+  }
+}
+
 export function assertPasswordPolicy(password: string): void {
-  if ([...password].length < PASSWORD_MIN_CHARS) {
+  const rules = evaluatePasswordRules(password)
+  if (!rules.minLength) {
     throw new PasswordPolicyError(`A senha deve ter pelo menos ${PASSWORD_MIN_CHARS} caracteres.`)
+  }
+  if (!rules.hasUppercase) {
+    throw new PasswordPolicyError('A senha deve ter pelo menos uma letra maiúscula.')
+  }
+  if (!rules.hasNumber) {
+    throw new PasswordPolicyError('A senha deve ter pelo menos um número.')
+  }
+  if (!rules.hasSpecial) {
+    throw new PasswordPolicyError('A senha deve ter pelo menos um caractere especial.')
   }
   if (new TextEncoder().encode(password).byteLength > PASSWORD_MAX_BYTES) {
     throw new PasswordPolicyError(`A senha deve ter no máximo ${PASSWORD_MAX_BYTES} bytes.`)

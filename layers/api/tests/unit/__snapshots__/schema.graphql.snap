@@ -27,6 +27,11 @@ type Query {
   userByUsername(username: String!): User
 
   """
+  true se o nome de usuário escolhido está livre para cadastro (sujeito a rate limit e regras de formato).
+  """
+  checkUsernameAvailability(username: String!): Boolean!
+
+  """
   true se o filme está nos favoritos de user_id e é visível para quem pergunta.
   """
   checkUserFavoritedMovie(user_id: ID!, movie_id: ID!): Boolean
@@ -188,7 +193,9 @@ type User {
   id: ID!
   name: String!
 
-  """Identificador público e único do perfil: [a-z0-9-], até 30 caracteres."""
+  """
+  Identificador público e único do perfil: [a-z0-9_-], até 30 caracteres.
+  """
   username: String!
 
   """Visível somente para o próprio usuário; para os demais, retorna null."""
@@ -551,8 +558,14 @@ type FriendRecommendation {
 
 input RegisterInput {
   name: String!
+  username: String!
   email: String!
   password: String!
+
+  """
+  Opcional em chamadas diretas da API; quando enviado, deve ser idêntico a password.
+  """
+  password_confirmation: String
 
   """Opcional. Se omitido, usa o idioma da requisição (seção 8.1)."""
   locale: Locale
@@ -562,6 +575,11 @@ input RegisterInput {
 
   """Opcional. Milissegundos entre exibir o formulário e enviá-lo."""
   form_elapsed_ms: Int
+
+  """
+  Token do Cloudflare Turnstile (obrigatório quando TURNSTILE_SECRET_KEY está configurado).
+  """
+  turnstile_token: String
 }
 
 input GeneralMovieInput {

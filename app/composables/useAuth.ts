@@ -56,16 +56,32 @@ export function useAuth() {
     return { ok: true, user: user.value }
   }
 
+  async function checkUsernameAvailability(
+    username: string,
+  ): Promise<{ ok: true, available: boolean } | { ok: false, code: string }> {
+    const res = await gql<{ checkUsernameAvailability: boolean }>(
+      `query CheckUsernameAvailability($username: String!) { checkUsernameAvailability(username: $username) }`,
+      { username },
+    )
+    if (typeof res.data?.checkUsernameAvailability !== 'boolean') {
+      return { ok: false, code: firstErrorCode(res.errors) }
+    }
+    return { ok: true, available: res.data.checkUsernameAvailability }
+  }
+
   /**
    * Cria a conta e já entra (a API não faz login automático no createUser).
    * `website` (honeypot) e `form_elapsed_ms` vão para a checagem anti-bot do servidor.
    */
   async function register(input: {
     name: string
+    username: string
     email: string
     password: string
+    password_confirmation: string
     website?: string
     form_elapsed_ms?: number
+    turnstile_token?: string
   }): Promise<AuthResult> {
     const res = await gql<{ createUser: { id: string } }>(
       `mutation Register($input: RegisterInput!) { createUser(input: $input) { id } }`,
@@ -85,5 +101,5 @@ export function useAuth() {
     clearNuxtData(key => key.startsWith('movie-user:'))
   }
 
-  return { user, isAuthenticated, userLocale, fetchMe, login, register, logout }
+  return { user, isAuthenticated, userLocale, fetchMe, login, register, checkUsernameAvailability, logout }
 }

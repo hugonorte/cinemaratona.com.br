@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   PasswordPolicyError,
   assertPasswordPolicy,
+  evaluatePasswordRules,
   hashPassword,
   needsRehash,
   verifyPassword,
@@ -12,17 +13,53 @@ import {
 const PHP_HASH = '$2y$04$VqfHbadNcKAUdJ8XSowCjOkDiX.mcbkWXAw1RbhixDlj/34Yz.3Xq'
 
 describe('política de senha', () => {
+  it('evaluatePasswordRules avalia individualmente os 4 critérios de senha forte', () => {
+    expect(evaluatePasswordRules('abc')).toEqual({
+      minLength: false,
+      hasUppercase: false,
+      hasNumber: false,
+      hasSpecial: false,
+    })
+    expect(evaluatePasswordRules('Abcdefg1!')).toEqual({
+      minLength: true,
+      hasUppercase: true,
+      hasNumber: true,
+      hasSpecial: true,
+    })
+    expect(evaluatePasswordRules('Ábcdefg1#')).toEqual({
+      minLength: true,
+      hasUppercase: true,
+      hasNumber: true,
+      hasSpecial: true,
+    })
+    expect(evaluatePasswordRules('Abcdefg 1')).toEqual({
+      minLength: true,
+      hasUppercase: true,
+      hasNumber: true,
+      hasSpecial: false,
+    })
+  })
+
   it('rejeita menos de 8 caracteres', () => {
-    expect(() => assertPasswordPolicy('1234567')).toThrow(PasswordPolicyError)
+    expect(() => assertPasswordPolicy('Ab1!567')).toThrow(PasswordPolicyError)
+  })
+  it('rejeita senha sem letra maiúscula', () => {
+    expect(() => assertPasswordPolicy('senha-segura-123')).toThrow(PasswordPolicyError)
+  })
+  it('rejeita senha sem número', () => {
+    expect(() => assertPasswordPolicy('Senha-Segura!')).toThrow(PasswordPolicyError)
+  })
+  it('rejeita senha sem caractere especial', () => {
+    expect(() => assertPasswordPolicy('SenhaSegura123')).toThrow(PasswordPolicyError)
   })
   it('rejeita mais de 72 bytes em UTF-8', () => {
-    expect(() => assertPasswordPolicy('a'.repeat(73))).toThrow(PasswordPolicyError)
-    // 37 caracteres "é" = 74 bytes
-    expect(() => assertPasswordPolicy('é'.repeat(37))).toThrow(PasswordPolicyError)
+    expect(() => assertPasswordPolicy(`A1!${'a'.repeat(70)}`)).toThrow(PasswordPolicyError)
+    // 35 "é" (70 bytes) + "A1!" (3 bytes) = 73 bytes
+    expect(() => assertPasswordPolicy(`A1!${'é'.repeat(35)}`)).toThrow(PasswordPolicyError)
   })
-  it('aceita 8 caracteres e exatamente 72 bytes', () => {
-    expect(() => assertPasswordPolicy('12345678')).not.toThrow()
-    expect(() => assertPasswordPolicy('a'.repeat(72))).not.toThrow()
+  it('aceita senha forte com 8 caracteres e exatamente 72 bytes', () => {
+    expect(() => assertPasswordPolicy('Senha1!a')).not.toThrow()
+    expect(() => assertPasswordPolicy(`A1!${'a'.repeat(69)}`)).not.toThrow()
   })
 })
 

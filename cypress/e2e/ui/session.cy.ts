@@ -17,23 +17,38 @@ describe('UI: sessão', () => {
     })
   })
 
-  it('cadastro bloqueia no navegador nome ou username com menos de 3 caracteres', () => {
+  it('cadastro valida localmente nome, username, regras de senha forte e confirmação', () => {
     cy.intercept('POST', '/api/graphql', (req) => {
       if (String(req.body?.query).includes('createUser')) throw new Error('createUser não deveria ser chamado')
     })
     cy.visit('/login?cadastro')
     cy.hydrated()
-    cy.get('[data-cy=register-name]').type('Al')
+    cy.get('[data-cy=register-first-name]').type('A')
+    cy.get('[data-cy=register-last-name]').type('B')
+    cy.get('[data-cy=register-username]').type('ana_cine')
     cy.get('[data-cy=login-email]').type('curto@example.test')
-    cy.get('[data-cy=login-password]').type('senha-segura-123', { log: false })
-    cy.get('[data-cy=login-submit]').click()
-    cy.get('[data-cy=login-error]').should('contain', 'O nome deve ter ao menos 3 caracteres.')
-    cy.get('[data-cy=register-name]').should('have.attr', 'aria-invalid', 'true')
+    cy.get('[data-cy=login-password]').type('SenhaSegura123!', { log: false })
+    cy.get('[data-cy=register-password-confirm]').type('SenhaSegura123!', { log: false })
 
-    cy.get('[data-cy=register-name]').clear().type('Zé!')
-    cy.get('[data-cy=login-error]').should('not.exist')
+    cy.get('[data-cy=register-first-name]').clear().type('Ana')
+    cy.get('[data-cy=register-last-name]').clear().type('Silva')
+    cy.get('[data-cy=register-username]').clear().type('123invalido')
+    cy.get('[data-cy=username-status]').should('contain', 'começar com uma letra')
+    cy.get('[data-cy=register-username]').should('have.attr', 'aria-invalid', 'true')
+
+    cy.get('[data-cy=register-username]').clear().type('ana_cine')
+    cy.get('[data-cy=login-password]').clear().type('fraca', { log: false })
+    cy.get('[data-cy=password-rule-minLength]').should('have.attr', 'data-met', 'false')
+    cy.get('[data-cy=login-password]').clear().type('SenhaSegura123!', { log: false })
+    cy.get('[data-cy=password-rule-minLength]').should('have.attr', 'data-met', 'true')
+    cy.get('[data-cy=password-rule-hasUppercase]').should('have.attr', 'data-met', 'true')
+    cy.get('[data-cy=password-rule-hasNumber]').should('have.attr', 'data-met', 'true')
+    cy.get('[data-cy=password-rule-hasSpecial]').should('have.attr', 'data-met', 'true')
+
+    cy.get('[data-cy=register-password-confirm]').clear().type('OutraSenha123!', { log: false })
+    cy.get('[data-cy=password-confirm-error]').should('contain', 'não conferem')
     cy.get('[data-cy=login-submit]').click()
-    cy.get('[data-cy=login-error]').should('contain', 'ao menos 3 letras ou números')
+    cy.get('[data-cy=login-error]').should('contain', 'não conferem')
     cy.location('pathname').should('eq', '/login')
   })
 

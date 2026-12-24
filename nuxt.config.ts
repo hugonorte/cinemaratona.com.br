@@ -5,11 +5,12 @@ import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from './layers/api/server/lib/local
  */
 const CSP = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com",
+  "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com https://challenges.cloudflare.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' data: https://image.tmdb.org",
-  "connect-src 'self' https://cloudflareinsights.com",
+  "connect-src 'self' https://cloudflareinsights.com https://challenges.cloudflare.com",
+  "frame-src https://challenges.cloudflare.com",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -79,6 +80,8 @@ export default defineNuxtConfig({
     public: {
       // CDN de imagens do TMDB; a API devolve só o caminho relativo (ex.: /abc.jpg).
       tmdbImageBase: 'https://image.tmdb.org/t/p',
+      // Chave pública do Cloudflare Turnstile (NUXT_PUBLIC_TURNSTILE_SITE_KEY).
+      turnstileSiteKey: '',
     },
   },
 

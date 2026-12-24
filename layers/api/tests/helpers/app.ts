@@ -105,7 +105,8 @@ export class TestClient {
 }
 
 export const Q = {
-  createUser: `mutation($input: RegisterInput!) { createUser(input: $input) { id name email locale created_at updated_at } }`,
+  createUser: `mutation($input: RegisterInput!) { createUser(input: $input) { id name username email locale created_at updated_at } }`,
+  checkUsernameAvailability: `query($username: String!) { checkUsernameAvailability(username: $username) }`,
   login: `mutation($email: String!, $password: String!) { login(email: $email, password: $password) { user { id name email locale } } }`,
   refresh: `mutation { refreshToken { user { id name } } }`,
   logout: `mutation { logout }`,
@@ -117,18 +118,26 @@ let userSeq = 0
 /** Cria um usuário fictício pela API e devolve as credenciais. */
 export async function registerUser(
   client: TestClient,
-  overrides: Partial<{ name: string, email: string, password: string, locale: string }> = {},
-): Promise<{ id: string, email: string, password: string, name: string }> {
+  overrides: Partial<{ name: string, username: string, email: string, password: string, locale: string }> = {},
+): Promise<{ id: string, email: string, password: string, name: string, username: string }> {
   userSeq += 1
+  const suffix = crypto.randomUUID().slice(0, 6)
   const input = {
     name: overrides.name ?? `Pessoa ${userSeq}`,
-    email: overrides.email ?? `pessoa${userSeq}.${crypto.randomUUID().slice(0, 6)}@example.test`,
-    password: overrides.password ?? 'senha-segura-123',
+    username: overrides.username ?? `pessoa_${userSeq}_${suffix}`,
+    email: overrides.email ?? `pessoa${userSeq}.${suffix}@example.test`,
+    password: overrides.password ?? 'SenhaSegura123!',
     ...(overrides.locale ? { locale: overrides.locale } : {}),
   }
   const res = await client.gql(Q.createUser, { input })
   if (!res.body.data?.createUser) throw new Error(`createUser falhou: ${JSON.stringify(res.body.errors)}`)
-  return { id: res.body.data.createUser.id, email: input.email, password: input.password, name: input.name }
+  return {
+    id: res.body.data.createUser.id,
+    email: input.email,
+    password: input.password,
+    name: input.name,
+    username: res.body.data.createUser.username,
+  }
 }
 
 /** Cria um usuário e faz login com ele num cliente novo (cookies no jar). */
