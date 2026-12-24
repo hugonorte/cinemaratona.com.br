@@ -30,7 +30,7 @@ async function onSuccess(user: AuthUser) {
 </script>
 
 <template>
-  <BaseModal :open="isOpen" labelledby="auth-modal-title" @close="close">
+  <BaseModal :open="isOpen" labelledby="auth-modal-title" :close-button-only="mode === 'register'" @close="close">
     <BrandLogo :height="22" :link="false" />
     <h2 id="auth-modal-title" class="auth-modal__title">
       {{ mode === 'register' ? t('auth.registerTitle') : t('auth.loginTitle') }}

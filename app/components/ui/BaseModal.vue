@@ -7,7 +7,9 @@ const props = withDefaults(defineProps<{
   open: boolean
   labelledby?: string
   size?: 'sm' | 'md'
-}>(), { labelledby: undefined, size: 'sm' })
+  /** Quando true, só fecha pelo botão "x" (ignora Esc e clique no fundo). */
+  closeButtonOnly?: boolean
+}>(), { labelledby: undefined, size: 'sm', closeButtonOnly: false })
 
 const emit = defineEmits<{ close: [] }>()
 
@@ -15,7 +17,7 @@ const card = ref<HTMLElement | null>(null)
 let previousFocus: HTMLElement | null = null
 
 function onKeydown(event: KeyboardEvent) {
-  if (event.key === 'Escape') emit('close')
+  if (event.key === 'Escape' && !props.closeButtonOnly) emit('close')
 }
 
 watch(() => props.open, async (open) => {
@@ -40,7 +42,7 @@ onBeforeUnmount(() => {
 <template>
   <Teleport to="body">
     <Transition name="base-modal">
-      <div v-if="open" class="base-modal" @click.self="emit('close')">
+      <div v-if="open" class="base-modal" @click.self="!closeButtonOnly && emit('close')">
         <div
           ref="card"
           class="base-modal__card"

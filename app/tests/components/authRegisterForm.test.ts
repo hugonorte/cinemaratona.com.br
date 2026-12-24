@@ -107,4 +107,14 @@ describe('formulário de cadastro: username, confirmação de senha e regras de 
     expect(json.auth?.lastName).toBe('Sobrenome')
     expect(json.auth?.username).toBe('Nome de usuário no Cinemaratona')
   })
+
+  it('no modo cadastro, o modal só fecha pelo botão "x" (bloqueia Esc e clique fora)', () => {
+    const baseModal = read('app/components/ui/BaseModal.vue')
+    const authModal = read('app/components/auth/AuthModal.vue')
+
+    expect(baseModal).toContain('closeButtonOnly?: boolean')
+    expect(baseModal).toContain('if (event.key === \'Escape\' && !props.closeButtonOnly) emit(\'close\')')
+    expect(baseModal).toContain('@click.self="!closeButtonOnly && emit(\'close\')"')
+    expect(authModal).toContain(':close-button-only="mode === \'register\'"')
+  })
 })
