@@ -15,14 +15,20 @@ const model = defineModel<string>({ default: '' })
 <template>
   <div class="form-field">
     <label class="form-field__label" :for="id">{{ label }}</label>
-    <input
-      :id="id"
-      v-model="model"
-      class="form-field__input"
-      :type="type ?? 'text'"
-      :aria-describedby="hint ? `${id}-hint` : undefined"
-      v-bind="$attrs"
-    >
+    <div class="form-field__control">
+      <input
+        :id="id"
+        v-model="model"
+        class="form-field__input"
+        :class="{ 'form-field__input--with-suffix': Boolean($slots.suffix) }"
+        :type="type ?? 'text'"
+        :aria-describedby="hint ? `${id}-hint` : undefined"
+        v-bind="$attrs"
+      >
+      <div v-if="$slots.suffix" class="form-field__suffix">
+        <slot name="suffix" />
+      </div>
+    </div>
     <p v-if="hint" :id="`${id}-hint`" class="form-field__hint">
       {{ hint }}
     </p>
@@ -41,6 +47,10 @@ const model = defineModel<string>({ default: '' })
     color: $text-secondary;
   }
 
+  &__control {
+    position: relative;
+  }
+
   &__input {
     width: 100%;
     min-height: 44px;
@@ -54,6 +64,10 @@ const model = defineModel<string>({ default: '' })
     outline: none;
     transition: border-color 0.2s ease;
 
+    &--with-suffix {
+      padding-right: 46px;
+    }
+
     @include mq(sm) {
       font-size: 0.92rem;
     }
@@ -65,6 +79,15 @@ const model = defineModel<string>({ default: '' })
     &:focus {
       border-color: $red-primary;
     }
+  }
+
+  &__suffix {
+    position: absolute;
+    top: 50%;
+    right: 4px;
+    display: flex;
+    align-items: center;
+    transform: translateY(-50%);
   }
 
   &__hint {

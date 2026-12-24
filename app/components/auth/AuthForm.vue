@@ -36,6 +36,7 @@ const googleAuthUrl = computed(() => {
 const name = ref('')
 const email = ref('')
 const password = ref('')
+const showPassword = ref(false)
 const pending = ref(false)
 const errorCode = ref<string | null>(initialOauthError)
 // Mesma regra do servidor: nome e username gerado com ao menos 3 caracteres.
@@ -56,6 +57,7 @@ onMounted(startRegisterTimer)
 watch(mode, () => {
   errorCode.value = null
   nameIssue.value = null
+  showPassword.value = false
   startRegisterTimer()
 })
 watch(name, () => (nameIssue.value = null))
@@ -82,6 +84,7 @@ async function submit() {
     return
   }
   password.value = ''
+  showPassword.value = false
   emit('success', result.user)
 }
 </script>
@@ -152,13 +155,26 @@ async function submit() {
         id="auth-password"
         v-model="password"
         :label="t('login.password')"
-        type="password"
+        :type="showPassword ? 'text' : 'password'"
         placeholder="••••••••"
         :autocomplete="isRegister ? 'new-password' : 'current-password'"
         :hint="isRegister ? t('auth.passwordHint') : undefined"
         data-cy="login-password"
         required
-      />
+      >
+        <template #suffix>
+          <button
+            type="button"
+            class="auth-form__password-toggle"
+            :aria-label="showPassword ? t('auth.hidePassword') : t('auth.showPassword')"
+            :aria-pressed="showPassword"
+            data-cy="login-password-toggle"
+            @click="showPassword = !showPassword"
+          >
+            <BaseIcon :name="showPassword ? 'eye-off' : 'eye'" :size="18" />
+          </button>
+        </template>
+      </FormField>
 
       <p v-if="nameIssue || errorCode" class="auth-form__error" data-cy="login-error" role="alert">
         {{ nameIssue ? t(`auth.${nameIssue}`) : t(`errors.${errorCode}`) }}
@@ -209,6 +225,30 @@ async function submit() {
     &--active {
       background: $red-primary;
       color: $white;
+    }
+  }
+
+  &__password-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    min-height: 36px;
+    padding: 0;
+    border: none;
+    border-radius: $radius-sm;
+    background: transparent;
+    color: $text-secondary;
+    cursor: pointer;
+    transition: color 0.2s ease;
+
+    &:hover {
+      color: $text-muted;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $red-primary;
+      outline-offset: 2px;
     }
   }
 
