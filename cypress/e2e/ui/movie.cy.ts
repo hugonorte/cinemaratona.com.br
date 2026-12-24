@@ -79,6 +79,25 @@ describe('UI: página do filme', () => {
     })
   })
 
+  it('marcar como favorito também marca o filme como assistido e atualiza o botão', () => {
+    cy.seedUser({ name: 'Bia Favorita' }).then((user) => {
+      cy.login(user.email, user.password)
+      cy.visit('/movie/2003')
+      cy.hydrated()
+
+      cy.get('[data-cy=movie-watched]').should('have.attr', 'aria-pressed', 'false')
+      cy.get('[data-cy=movie-favorite]').click().should('have.attr', 'aria-pressed', 'true')
+      cy.get('[data-cy=movie-watched]').should('have.attr', 'aria-pressed', 'true')
+
+      cy.task('db:query', { sql: 'SELECT COUNT(*) AS n FROM user_watched_movies WHERE user_id = ? AND movie_id = 2003', params: [user.id] })
+        .its('0.n').should('eq', 1)
+
+      cy.reload()
+      cy.get('[data-cy=movie-favorite]').should('have.attr', 'aria-pressed', 'true')
+      cy.get('[data-cy=movie-watched]').should('have.attr', 'aria-pressed', 'true')
+    })
+  })
+
   it('clicar na capa de um filme (perfil) leva à página do filme', () => {
     cy.seedUser({ name: 'Hana Favoritos', username: 'hana-favoritos' }).then((user) => {
       cy.login(user.email, user.password)

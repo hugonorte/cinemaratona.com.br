@@ -9,7 +9,7 @@ const { t } = useI18n()
   <div class="movie-actions">
     <BaseButton
       block
-      :variant="watched ? 'outline' : 'primary'"
+      variant="outline"
       class="movie-actions__button"
       :class="{ 'movie-actions__button--on': watched }"
       :aria-pressed="watched"

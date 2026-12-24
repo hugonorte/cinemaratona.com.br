@@ -121,7 +121,13 @@ export function useMovieUserState(movie: Ref<Movie | null | undefined>) {
     if (!m) return
     // Parte do valor mostrado na página, para o toggle inverter o que o usuário vê.
     if (favorites.known(m.id) === undefined) favorites.setKnown(m.id, state.value.favorite)
+    const shouldMarkWatched = !state.value.favorite && !state.value.watched
     await favorites.toggle(m)
+    if (shouldMarkWatched && favorites.isFavorite(m.id)) {
+      patch({ watched: true })
+      const ok = await mutate('markMovieAsWatched', { movie_id_from_api: m.id }, 'GeneralMovieInput')
+      if (!ok) patch({ watched: false })
+    }
   }
 
   /** Nota de 1 a 10 e review opcional (substitui a anterior). */
