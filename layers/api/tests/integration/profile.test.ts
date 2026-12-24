@@ -2,6 +2,7 @@
  * Perfil público: username, seguir, favoritos, histórico (feed), reviews e ranking.
  */
 import { beforeAll, describe, expect, it } from 'vitest'
+import { createUser } from '../../server/services/user.service.ts'
 import { TestClient, loggedInClient } from '../helpers/app.ts'
 import type { registerUser } from '../helpers/app.ts'
 import { count, testDb } from '../helpers/db.ts'
@@ -35,25 +36,23 @@ const Q = {
 const movie = (id: number) => ({ i: { movie_id_from_api: String(id) } })
 
 describe('username', () => {
-  it('é gerado a partir do nome, sem acentos, e desempata nomes repetidos', async () => {
-    const a = await loggedInClient({ name: 'João  da Silva!' })
-    const b = await loggedInClient({ name: 'Joao da Silva' })
-    const ua = (await a.client.gql(Q.me)).body.data.me.username
-    const ub = (await b.client.gql(Q.me)).body.data.me.username
-    expect(ua).toBe('joao-da-silva')
-    expect(ub).toBe('joao-da-silva-2')
+  it('quando omitido em chamadas internas, é gerado a partir do nome sem acentos e desempata repetidos', async () => {
+    const a = await createUser({ name: 'João  da Silva!', email: `joao1.${Date.now()}@example.test`, password: 'SenhaSegura123!', locale: 'pt-BR' })
+    const b = await createUser({ name: 'Joao da Silva', email: `joao2.${Date.now()}@example.test`, password: 'SenhaSegura123!', locale: 'pt-BR' })
+    expect(a.username).toBe('joao-da-silva')
+    expect(b.username).toBe('joao-da-silva-2')
   })
 
-  it('nome sem letras nem números vira "cinefilo"', async () => {
-    const s = await loggedInClient({ name: '★★★' })
-    expect((await s.client.gql(Q.me)).body.data.me.username).toMatch(/^cinefilo(-\d+)?$/)
+  it('quando omitido, nome sem letras nem números vira "cinefilo"', async () => {
+    const u = await createUser({ name: '★★★', email: `estrelas.${Date.now()}@example.test`, password: 'SenhaSegura123!', locale: 'pt-BR' })
+    expect(u.username).toMatch(/^cinefilo(-\d+)?$/)
   })
 
   it('userByUsername: público, sem diferenciar maiúsculas, e null se não existir', async () => {
-    const s = await loggedInClient({ name: 'Perfil Publico' })
+    const s = await loggedInClient({ name: 'Perfil Publico', username: 'perfil_publico' })
     const anon = new TestClient()
-    const res = await anon.gql(Q.byUsername, { n: 'PERFIL-Publico' })
-    expect(res.body.data.userByUsername).toMatchObject({ id: s.user.id, username: 'perfil-publico', email: null })
+    const res = await anon.gql(Q.byUsername, { n: 'PERFIL_Publico' })
+    expect(res.body.data.userByUsername).toMatchObject({ id: s.user.id, username: 'perfil_publico', email: null })
     expect((await anon.gql(Q.byUsername, { n: 'nao-existe' })).body.data.userByUsername).toBeNull()
   })
 
