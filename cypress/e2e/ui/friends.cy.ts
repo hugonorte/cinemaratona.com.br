@@ -49,7 +49,7 @@ describe('UI: amigos (busca e convite)', () => {
       // O link do convite abre a página de login já no cadastro.
       cy.clearCookies()
       cy.visit('/login?cadastro')
-      cy.get('#auth-name').should('be.visible')
+      cy.get('#auth-first-name').should('be.visible')
     })
   })
 
