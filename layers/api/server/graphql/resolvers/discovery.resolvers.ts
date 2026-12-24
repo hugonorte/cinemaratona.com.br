@@ -5,6 +5,7 @@
 import { z } from 'zod'
 import { enforceRateLimit } from '../../lib/ratelimit.ts'
 import { QUICK_TIP_MIN_VOTE_AVERAGE, QUICK_TIP_MIN_VOTE_COUNT, QUICK_TIP_PROVIDER_IDS, QUICK_TIP_PROVIDERS } from '../../lib/streaming.ts'
+import { createTtlCache } from '../../lib/ttl-cache.ts'
 import { getHomeList } from '../../services/home-list.service.ts'
 import { getMovieListPage } from '../../services/movie-list.service.ts'
 import type { MovieListFilter, MovieListKind, MovieListSort } from '../../services/movie-list.service.ts'
@@ -48,6 +49,21 @@ const movieListSchema = z.object({
   }),
   page: z.number().int().min(1).max(500).nullish().transform(v => v ?? 1),
 })
+
+/** Cache em memória para páginas públicas de descoberta (sem usar Redis, regra da seção 3). */
+const discoveryCache = createTtlCache<string, TmdbSearchPage>({ max: 500, ttlMs: 10 * 60 * 1000 })
+
+export function resetDiscoveryCache(): void {
+  discoveryCache.reset()
+}
+
+function movieListCacheKey(filter: MovieListFilter, locale: string, page: number): string {
+  const normalized = Object.keys(filter)
+    .sort()
+    .map(k => `${k}=${filter[k as keyof MovieListFilter]}`)
+    .join('&')
+  return `list:${locale}:${page}:${normalized}`
+}
 
 /** Resultado do TMDB (busca ou descoberta) no formato do schema. */
 function toSearchPage(result: TmdbSearchPage) {
@@ -122,9 +138,14 @@ export const discoveryResolvers: Resolvers = {
       })
       // Sem as chaves vazias: "lista pronta + outro critério" olha só o que veio.
       const filter = Object.fromEntries(Object.entries(parsed).filter(([, v]) => v !== undefined)) as MovieListFilter
-      await enforceRateLimit('tmdbSearchIp', ctx.ip)
-      const result = await getMovieListPage(filter, ctx.locale, page)
-      if (!result) throw tmdbUnavailable()
+      const cacheKey = movieListCacheKey(filter, ctx.locale, page)
+      let result = discoveryCache.get(cacheKey) ?? null
+      if (!result) {
+        await enforceRateLimit('tmdbSearchIp', ctx.ip)
+        result = await getMovieListPage(filter, ctx.locale, page)
+        if (!result) throw tmdbUnavailable()
+        discoveryCache.set(cacheKey, result)
+      }
       const names = await ctx.loaders.genreNamesByLocale.load(ctx.locale)
       return {
         ...toSearchPage(result),
@@ -139,13 +160,18 @@ export const discoveryResolvers: Resolvers = {
 
     async quickTip(_p, args, ctx) {
       const input = parseInput(quickTipSchema, { genreId: args.genre_id, providerId: args.provider_id, page: args.page })
-      await enforceRateLimit('tmdbSearchIp', ctx.ip)
-      const result = await discoverMovies(
-        { genreId: input.genreId, providerId: input.providerId, minVoteAverage: QUICK_TIP_MIN_VOTE_AVERAGE, minVoteCount: QUICK_TIP_MIN_VOTE_COUNT },
-        ctx.locale,
-        input.page,
-      )
-      if (!result) throw tmdbUnavailable()
+      const cacheKey = `tip:${ctx.locale}:${input.page}:${input.genreId}:${input.providerId}`
+      let result = discoveryCache.get(cacheKey) ?? null
+      if (!result) {
+        await enforceRateLimit('tmdbSearchIp', ctx.ip)
+        result = await discoverMovies(
+          { genreId: input.genreId, providerId: input.providerId, minVoteAverage: QUICK_TIP_MIN_VOTE_AVERAGE, minVoteCount: QUICK_TIP_MIN_VOTE_COUNT },
+          ctx.locale,
+          input.page,
+        )
+        if (!result) throw tmdbUnavailable()
+        discoveryCache.set(cacheKey, result)
+      }
       return toSearchPage(result)
     },
   },

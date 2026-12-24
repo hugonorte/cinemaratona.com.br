@@ -1,5 +1,6 @@
 /** Dica rápida: gêneros do MySQL e descoberta no TMDB (gênero + streaming + nota ≥ 8). */
 import { describe, expect, it } from 'vitest'
+import { resetDiscoveryCache } from '../../server/graphql/resolvers/discovery.resolvers.ts'
 import { TestClient } from '../helpers/app.ts'
 import { rows } from '../helpers/db.ts'
 import { useIntegrationLifecycle } from '../helpers/lifecycle.ts'
@@ -60,6 +61,7 @@ describe('quickTip', () => {
   })
 
   it('TMDB fora do ar → TMDB_UNAVAILABLE', async () => {
+    resetDiscoveryCache()
     tmdb().config.unavailable = true
     try {
       const res = await new TestClient().gql(TIP, { g: '35', p: '8' })

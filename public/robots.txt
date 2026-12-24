@@ -8,6 +8,12 @@ Disallow: /es-ES/login
 Disallow: /me
 Disallow: /en-US/me
 Disallow: /es-ES/me
+Disallow: /filmes?*
+Disallow: /en-US/filmes?*
+Disallow: /es-ES/filmes?*
+Disallow: /dica-rapida?*
+Disallow: /en-US/dica-rapida?*
+Disallow: /es-ES/dica-rapida?*
 
 # Motores de busca e resposta de IA (AEO)
 User-agent: OAI-SearchBot
@@ -20,6 +26,12 @@ Disallow: /es-ES/login
 Disallow: /me
 Disallow: /en-US/me
 Disallow: /es-ES/me
+Disallow: /filmes?*
+Disallow: /en-US/filmes?*
+Disallow: /es-ES/filmes?*
+Disallow: /dica-rapida?*
+Disallow: /en-US/dica-rapida?*
+Disallow: /es-ES/dica-rapida?*
 
 User-agent: PerplexityBot
 Allow: /
@@ -31,6 +43,12 @@ Disallow: /es-ES/login
 Disallow: /me
 Disallow: /en-US/me
 Disallow: /es-ES/me
+Disallow: /filmes?*
+Disallow: /en-US/filmes?*
+Disallow: /es-ES/filmes?*
+Disallow: /dica-rapida?*
+Disallow: /en-US/dica-rapida?*
+Disallow: /es-ES/dica-rapida?*
 
 User-agent: Claude-SearchBot
 Allow: /
@@ -42,6 +60,12 @@ Disallow: /es-ES/login
 Disallow: /me
 Disallow: /en-US/me
 Disallow: /es-ES/me
+Disallow: /filmes?*
+Disallow: /en-US/filmes?*
+Disallow: /es-ES/filmes?*
+Disallow: /dica-rapida?*
+Disallow: /en-US/dica-rapida?*
+Disallow: /es-ES/dica-rapida?*
 
 # Bloqueia raspadores pesados sem retorno de busca
 User-agent: Bytespider

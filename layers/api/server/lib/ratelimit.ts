@@ -26,7 +26,14 @@ export const LIMITS = {
 
 export type LimitName = keyof typeof LIMITS
 
+const FIXED_WINDOW_LIMITS = new Set<LimitName>(['tmdbSearchIp', 'tmdbFetchIp', 'searchUsersUser'])
+
 const limiters = new Map<string, Ratelimit>()
+
+/** Limpa os limiters em memória (usado em testes). */
+export function resetRateLimiters(): void {
+  limiters.clear()
+}
 
 function limiter(name: LimitName): Ratelimit {
   const cacheKey = `${getEnv().REDIS_PREFIX}|${name}`
@@ -35,9 +42,11 @@ function limiter(name: LimitName): Ratelimit {
     const { tokens, window } = LIMITS[name]
     rl = new Ratelimit({
       redis: getRedis(),
-      limiter: Ratelimit.slidingWindow(tokens, window),
+      limiter: FIXED_WINDOW_LIMITS.has(name)
+        ? Ratelimit.fixedWindow(tokens, window)
+        : Ratelimit.slidingWindow(tokens, window),
       prefix: rkey('rl', name),
-      ephemeralCache: false,
+      ephemeralCache: new Map(),
       analytics: false,
     })
     limiters.set(cacheKey, rl)
