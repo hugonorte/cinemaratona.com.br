@@ -12,12 +12,13 @@ const RANKED_FIELDS = `position rating movie { ${MOVIE_FIELDS} }`
  * adicionar, remover e reordenar. Reordenar é otimista: a tela muda na hora e volta se a
  * gravação falhar.
  */
-export function useRanking(userId: Ref<string>) {
+export function useRanking(userId: Ref<string>, options?: { enabled?: Ref<boolean> }) {
   const gql = useGraphql()
   const toast = useToast()
   const { t, locale } = useI18n()
+  const enabled = options?.enabled
 
-  const { data, status } = useAsyncData<RankedMovie[] | null>(
+  const { data, status, execute } = useAsyncData<RankedMovie[] | null>(
     () => `profile:ranking:${userId.value}:${locale.value}`,
     async () => {
       const res = await gql<{ ranking: RankedMovie[] }>(
@@ -26,7 +27,14 @@ export function useRanking(userId: Ref<string>) {
       )
       return res.data?.ranking ?? null
     },
+    { immediate: enabled ? enabled.value : true },
   )
+
+  if (enabled) {
+    watch(enabled, (on) => {
+      if (on && status.value === 'idle') execute()
+    })
+  }
 
   const items = computed<RankedMovie[]>(() => data.value ?? [])
   const loading = computed(() => status.value === 'pending' || status.value === 'idle')

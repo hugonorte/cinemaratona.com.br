@@ -144,4 +144,44 @@ describe('UI: ranking do perfil', () => {
       cy.get('[data-cy=ranking-search]').should('contain', 'Nenhum filme encontrado para "xyz"')
     })
   })
+
+  it('favoritos: toggle adiciona ao final do ranking e remove; visitante não vê o controle', () => {
+    const FAV = 'mutation($i: GeneralMovieInput!) { markMovieAsFavorite(input: $i) { movie_id } }'
+    cy.seedUser({ name: 'Lia Favorita', username: 'lia-favorita' }).then((lia) => {
+      cy.login(lia.email, lia.password)
+      for (const id of ['2501', '2502', '2503']) cy.gql(FAV, { i: { movie_id_from_api: id } })
+
+      cy.visit('/perfil/lia-favorita?secao=favoritos')
+      cy.hydrated()
+
+      // Toggle inicialmente desligado em cada favorito.
+      cy.get('[data-cy=favorite-ranking-toggle-2501]').should('have.attr', 'aria-pressed', 'false').click()
+      cy.get('[data-cy=favorite-ranking-toggle-2501]').should('have.attr', 'aria-pressed', 'true')
+
+      cy.get('[data-cy=favorite-ranking-toggle-2502]').should('have.attr', 'aria-pressed', 'false').click()
+      cy.get('[data-cy=favorite-ranking-toggle-2502]').should('have.attr', 'aria-pressed', 'true')
+
+      // Desmarcar remove do ranking e mantém a consistência das posições.
+      cy.get('[data-cy=favorite-ranking-toggle-2501]').click()
+      cy.get('[data-cy=favorite-ranking-toggle-2501]').should('have.attr', 'aria-pressed', 'false')
+
+      // Adicionar outro entra na última posição.
+      cy.get('[data-cy=favorite-ranking-toggle-2503]').click()
+      cy.get('[data-cy=favorite-ranking-toggle-2503]').should('have.attr', 'aria-pressed', 'true')
+
+      cy.task('db:query', { sql: positionsSql, params: [lia.id] })
+        .should('deep.equal', [{ movie_id: 2502, position: 1 }, { movie_id: 2503, position: 2 }])
+
+      // Ao abrir a aba Ranking, os filmes já aparecem na ordem esperada.
+      cy.get('[data-cy=profile-tab-ranking]').click()
+      expectOrder(['2502', '2503'])
+
+      // Visitante vendo os favoritos não vê o toggle de ranking.
+      cy.clearCookies()
+      cy.visit('/perfil/lia-favorita?secao=favoritos')
+      cy.hydrated()
+      cy.get('[data-cy=favorite-item-2501]').should('exist')
+      cy.get('[data-cy=favorite-ranking-toggle-2501]').should('not.exist')
+    })
+  })
 })

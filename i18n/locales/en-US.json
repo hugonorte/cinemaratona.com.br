@@ -175,6 +175,7 @@
       "dragHint": "Click and drag a movie to change its position",
       "moveUp": "Move {title} up one position",
       "moveDown": "Move {title} down one position",
+      "add": "Add {title} to the ranking",
       "remove": "Remove {title} from the ranking",
       "moved": "{title} is now in position {n}.",
       "added": "\"{title}\" entered the ranking at position {n}!",
