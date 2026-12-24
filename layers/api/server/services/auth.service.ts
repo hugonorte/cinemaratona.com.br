@@ -49,6 +49,7 @@ const keys = {
   refresh: (jti: string) => rkey('auth', 'rt', jti),
   revoked: (fam: string) => rkey('auth', 'fam', fam, 'revoked'),
   grace: (jti: string) => rkey('auth', 'rt-grace', jti),
+  passwordChanged: (userId: string) => rkey('auth', 'pwd-changed', userId),
 }
 
 interface RefreshEntry { userId: string, fam: string }
@@ -102,12 +103,14 @@ export async function rotateRefresh(refreshToken: string): Promise<RotationResul
   }
   const redis = getRedis()
 
-  // 2 e 3: família revogada? Rotação recém-feita (pedido paralelo)?
-  const [revoked, grace] = await Promise.all([
+  // 2 e 3: família revogada? Senha trocada após a emissão do refresh? Rotação recém-feita?
+  const [revoked, grace, pwdChangedAt] = await Promise.all([
     redis.exists(keys.revoked(claims.fam)),
     redis.get<RotationResult>(keys.grace(claims.jti)),
+    redis.get<number>(keys.passwordChanged(claims.sub)),
   ])
   if (revoked) throw invalidRefresh()
+  if (pwdChangedAt && claims.iat && claims.iat < pwdChangedAt) throw invalidRefresh()
   if (grace) return grace
 
   // 5 (antecipado): o usuário ainda existe? Feito antes do consumo para encurtar a janela
@@ -137,6 +140,13 @@ export async function rotateRefresh(refreshToken: string): Promise<RotationResul
   pipe.set<RotationResult>(keys.grace(claims.jti), result, { ex: GRACE_SECONDS })
   await pipe.exec()
   return result
+}
+
+/** Invalida todos os refresh tokens emitidos antes da troca/redefinição de senha. */
+export async function invalidateUserSessions(userId: string): Promise<void> {
+  const cfg = jwtConfig()
+  const nowSec = Math.floor(Date.now() / 1000)
+  await getRedis().set(keys.passwordChanged(userId), nowSec, { ex: cfg.refreshTtlSeconds })
 }
 
 /** Logout: revoga a família do refresh (se válido) e apaga o jti. Nunca lança. */

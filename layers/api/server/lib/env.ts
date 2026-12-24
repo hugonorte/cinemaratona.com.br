@@ -57,8 +57,13 @@ const schema = z.object({
   // Verificação de origem (Cloudflare Transform Rule → header X-Origin-Verify).
   ORIGIN_VERIFY_SECRET: z.string().min(32).optional(),
 
-  // Cloudflare Turnstile: validação anti-bot no cadastro (só no servidor).
+  // Cloudflare Turnstile: validação anti-bot no cadastro e recuperação de senha (só no servidor).
   TURNSTILE_SECRET_KEY: z.string().min(1).optional(),
+
+  // E-mail transacional (abstraído por lib/email.ts; hoje Resend, migrável para Amazon SES).
+  EMAIL_PROVIDER: z.enum(['resend']).default('resend'),
+  RESEND_API_KEY: z.string().min(1).optional(),
+  EMAIL_FROM: z.string().min(1).default('Cinemaratona <noreply@mail.cinemaratona.com.br>'),
 })
 
 type Parsed = z.infer<typeof schema>

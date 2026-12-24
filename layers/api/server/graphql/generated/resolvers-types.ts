@@ -342,6 +342,10 @@ export type Mutation = {
    * filmes do ranking atual. Retorna o ranking.
    */
   reorderMovieRanking: Array<RankedMovie>;
+  /** Envia link de redefinição de senha por e-mail (sempre retorna true para evitar enumeração). */
+  requestPasswordReset: Scalars['Boolean']['output'];
+  /** Redefine a senha usando token de uso único enviado por e-mail e invalida sessões antigas. */
+  resetPassword: Scalars['Boolean']['output'];
   /** Deixa de seguir user_id (idempotente). Retorna o usuário. */
   unfollowUser: User;
   /** Desfaz a curtida (idempotente). O feed não muda. Retorna a review. */
@@ -410,6 +414,16 @@ export type MutationRemoveMovieFromRankingArgs = {
 
 export type MutationReorderMovieRankingArgs = {
   movie_ids: Array<Scalars['ID']['input']>;
+};
+
+
+export type MutationRequestPasswordResetArgs = {
+  input: RequestPasswordResetInput;
+};
+
+
+export type MutationResetPasswordArgs = {
+  input: ResetPasswordInput;
 };
 
 
@@ -687,6 +701,18 @@ export type RegisterInput = {
   website?: InputMaybe<Scalars['String']['input']>;
 };
 
+export type RequestPasswordResetInput = {
+  email: Scalars['String']['input'];
+  /** Token do Cloudflare Turnstile (obrigatório quando TURNSTILE_SECRET_KEY está configurado). */
+  turnstile_token?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type ResetPasswordInput = {
+  password: Scalars['String']['input'];
+  password_confirmation: Scalars['String']['input'];
+  token: Scalars['String']['input'];
+};
+
 export type Review = {
   __typename?: 'Review';
   created_at: Scalars['String']['output'];
@@ -886,6 +912,8 @@ export type ResolversTypes = {
   Query: ResolverTypeWrapper<Record<PropertyKey, never>>;
   RankedMovie: ResolverTypeWrapper<RankedMovieParent>;
   RegisterInput: RegisterInput;
+  RequestPasswordResetInput: RequestPasswordResetInput;
+  ResetPasswordInput: ResetPasswordInput;
   Review: ResolverTypeWrapper<ReviewParent>;
   ReviewPage: ResolverTypeWrapper<Omit<ReviewPage, 'items'> & { items: Array<ResolversTypes['Review']> }>;
   StreamingProvider: ResolverTypeWrapper<StreamingProvider>;
@@ -930,6 +958,8 @@ export type ResolversParentTypes = {
   Query: Record<PropertyKey, never>;
   RankedMovie: RankedMovieParent;
   RegisterInput: RegisterInput;
+  RequestPasswordResetInput: RequestPasswordResetInput;
+  ResetPasswordInput: ResetPasswordInput;
   Review: ReviewParent;
   ReviewPage: Omit<ReviewPage, 'items'> & { items: Array<ResolversParentTypes['Review']> };
   StreamingProvider: StreamingProvider;
@@ -1108,6 +1138,8 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   refreshToken?: Resolver<ResolversTypes['AuthPayload'], ParentType, ContextType>;
   removeMovieFromRanking?: Resolver<Array<ResolversTypes['RankedMovie']>, ParentType, ContextType, RequireFields<MutationRemoveMovieFromRankingArgs, 'input'>>;
   reorderMovieRanking?: Resolver<Array<ResolversTypes['RankedMovie']>, ParentType, ContextType, RequireFields<MutationReorderMovieRankingArgs, 'movie_ids'>>;
+  requestPasswordReset?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationRequestPasswordResetArgs, 'input'>>;
+  resetPassword?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationResetPasswordArgs, 'input'>>;
   unfollowUser?: Resolver<ResolversTypes['User'], ParentType, ContextType, RequireFields<MutationUnfollowUserArgs, 'user_id'>>;
   unlikeReview?: Resolver<ResolversTypes['Review'], ParentType, ContextType, RequireFields<MutationUnlikeReviewArgs, 'review_id'>>;
   unmarkMovieAsFavorite?: Resolver<ResolversTypes['UserMoviePayload'], ParentType, ContextType, RequireFields<MutationUnmarkMovieAsFavoriteArgs, 'input'>>;

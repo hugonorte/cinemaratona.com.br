@@ -91,6 +91,33 @@ export function useAuth() {
     return login(input.email, input.password)
   }
 
+  async function requestPasswordReset(input: {
+    email: string
+    turnstile_token?: string
+  }): Promise<{ ok: true } | { ok: false, code: string }> {
+    const res = await gql<{ requestPasswordReset: boolean }>(
+      `mutation RequestPasswordReset($input: RequestPasswordResetInput!) { requestPasswordReset(input: $input) }`,
+      { input },
+    )
+    if (!res.data?.requestPasswordReset) return { ok: false, code: firstErrorCode(res.errors) }
+    return { ok: true }
+  }
+
+  async function resetPassword(input: {
+    token: string
+    password: string
+    password_confirmation: string
+  }): Promise<{ ok: true } | { ok: false, code: string, message?: string }> {
+    const res = await gql<{ resetPassword: boolean }>(
+      `mutation ResetPassword($input: ResetPasswordInput!) { resetPassword(input: $input) }`,
+      { input },
+    )
+    if (!res.data?.resetPassword) {
+      return { ok: false, code: firstErrorCode(res.errors), message: res.errors[0]?.message }
+    }
+    return { ok: true }
+  }
+
   async function logout(): Promise<void> {
     await gql(`mutation Logout { logout }`)
     user.value = null
@@ -101,5 +128,16 @@ export function useAuth() {
     clearNuxtData(key => key.startsWith('movie-user:'))
   }
 
-  return { user, isAuthenticated, userLocale, fetchMe, login, register, checkUsernameAvailability, logout }
+  return {
+    user,
+    isAuthenticated,
+    userLocale,
+    fetchMe,
+    login,
+    register,
+    checkUsernameAvailability,
+    requestPasswordReset,
+    resetPassword,
+    logout,
+  }
 }

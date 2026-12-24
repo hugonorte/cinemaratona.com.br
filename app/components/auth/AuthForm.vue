@@ -45,6 +45,8 @@ const showPassword = ref(false)
 const showPasswordConfirm = ref(false)
 const pending = ref(false)
 const errorCode = ref<string | null>(initialOauthError)
+const forgotMode = ref(false)
+const forgotSent = ref(false)
 // Validações locais do cadastro (espelham exatamente as regras do servidor).
 const nameIssue = ref<RegisterNameIssue | null>(null)
 const usernameIssue = ref<RegisterUsernameIssue | null>(null)
@@ -93,13 +95,13 @@ function removeTurnstileWidget() {
 }
 
 async function mountTurnstileWidget() {
-  if (!turnstileSiteKey || !isRegister.value) return
+  if (!needsTurnstile.value) return
   await nextTick()
-  if (!turnstileEl.value || !isRegister.value) return
+  if (!turnstileEl.value || !needsTurnstile.value) return
   removeTurnstileWidget()
   try {
     await loadTurnstileScript()
-    if (!turnstileEl.value || !isRegister.value) return
+    if (!turnstileEl.value || !needsTurnstile.value) return
     const api = getTurnstile()
     if (!api) return
     turnstileWidgetId = api.render(turnstileEl.value, {
@@ -133,6 +135,7 @@ const website = ref('')
 const registerShownAt = ref<number | null>(null)
 
 const isRegister = computed(() => mode.value === 'register')
+const needsTurnstile = computed(() => Boolean(turnstileSiteKey) && (isRegister.value || (forgotMode.value && !forgotSent.value)))
 
 const passwordRules = computed(() => evaluatePasswordRules(password.value))
 const isPasswordStrong = computed(() => {
@@ -172,6 +175,8 @@ onBeforeUnmount(() => {
 })
 
 watch(mode, () => {
+  forgotMode.value = false
+  forgotSent.value = false
   errorCode.value = null
   nameIssue.value = null
   usernameIssue.value = null
@@ -185,6 +190,47 @@ watch(mode, () => {
   startRegisterTimer()
   void mountTurnstileWidget()
 })
+
+watch(forgotMode, () => {
+  forgotSent.value = false
+  errorCode.value = null
+  turnstileIssue.value = false
+  removeTurnstileWidget()
+  void mountTurnstileWidget()
+})
+
+function openForgotPassword() {
+  forgotMode.value = true
+}
+
+function closeForgotPassword() {
+  forgotMode.value = false
+}
+
+async function submitForgot() {
+  errorCode.value = null
+  turnstileIssue.value = false
+  if (turnstileSiteKey && !turnstileToken.value) {
+    turnstileIssue.value = true
+    return
+  }
+  pending.value = true
+  const res = await auth.requestPasswordReset({
+    email: email.value,
+    turnstile_token: turnstileToken.value || undefined,
+  })
+  pending.value = false
+  if (!res.ok) {
+    errorCode.value = res.code
+    if (turnstileWidgetId !== null) {
+      getTurnstile()?.reset(turnstileWidgetId)
+      turnstileToken.value = ''
+    }
+    return
+  }
+  removeTurnstileWidget()
+  forgotSent.value = true
+}
 
 const fullName = computed(() => `${firstName.value.trim()} ${lastName.value.trim()}`.trim())
 
@@ -326,7 +372,59 @@ async function submit() {
       </button>
     </div>
 
-    <template v-if="isRegister">
+    <div v-if="forgotMode" class="auth-form__forgot">
+      <h2 class="auth-form__forgot-title">
+        {{ t('auth.forgotTitle') }}
+      </h2>
+      <p v-if="!forgotSent" class="auth-form__forgot-subtitle">
+        {{ t('auth.forgotSubtitle') }}
+      </p>
+
+      <div v-if="forgotSent" class="auth-form__success" data-cy="forgot-success" role="status">
+        {{ t('auth.forgotSent') }}
+      </div>
+
+      <form v-else data-cy="forgot-form" @submit.prevent="submitForgot">
+        <FormField
+          id="auth-forgot-email"
+          v-model="email"
+          :label="t('login.email')"
+          type="email"
+          placeholder="voce@email.com"
+          autocomplete="email"
+          inputmode="email"
+          data-cy="forgot-email"
+          required
+        />
+
+        <div
+          v-if="turnstileSiteKey"
+          ref="turnstileEl"
+          class="auth-form__turnstile"
+          data-cy="register-turnstile"
+        />
+
+        <p v-if="formErrorMessage" class="auth-form__error" data-cy="login-error" role="alert">
+          {{ formErrorMessage }}
+        </p>
+
+        <BaseButton type="submit" block size="lg" :loading="pending" class="auth-form__submit" data-cy="forgot-submit">
+          {{ t('auth.forgotSubmit') }}
+        </BaseButton>
+      </form>
+
+      <button
+        type="button"
+        class="auth-form__text-link auth-form__forgot-back"
+        data-cy="forgot-back"
+        @click="closeForgotPassword"
+      >
+        {{ t('auth.backToLogin') }}
+      </button>
+    </div>
+
+    <template v-else>
+      <template v-if="isRegister">
       <a :href="googleAuthUrl" class="auth-form__google" data-cy="google-auth-btn">
         <svg class="auth-form__google-icon" viewBox="0 0 24 24" aria-hidden="true">
           <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47a5.53 5.53 0 0 1-2.4 3.63v3.02h3.88c2.27-2.09 3.54-5.17 3.54-8.89Z" />
@@ -479,6 +577,17 @@ async function submit() {
         </template>
       </FormField>
 
+      <div v-if="!isRegister" class="auth-form__forgot-row">
+        <button
+          type="button"
+          class="auth-form__text-link"
+          data-cy="forgot-password-link"
+          @click="openForgotPassword"
+        >
+          {{ t('auth.forgotPassword') }}
+        </button>
+      </div>
+
       <div v-if="isRegister" class="auth-form__password-rules" data-cy="password-rules" aria-live="polite">
         <p class="auth-form__password-rules-title">
           {{ t('auth.passwordRulesTitle') }}
@@ -566,6 +675,7 @@ async function submit() {
         </svg>
         <span>{{ t('auth.continueWithGoogle') }}</span>
       </a>
+    </template>
     </template>
   </div>
 </template>
@@ -708,6 +818,69 @@ async function submit() {
       outline: 2px solid $red-primary;
       outline-offset: 2px;
     }
+  }
+
+  &__forgot-row {
+    display: flex;
+    justify-content: flex-end;
+    margin: -6px 0 14px;
+  }
+
+  &__text-link {
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: $text-secondary;
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    transition: color 0.2s ease;
+
+    &:hover {
+      color: $white;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $red-primary;
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+  }
+
+  &__forgot {
+    padding-top: 4px;
+  }
+
+  &__forgot-title {
+    margin-bottom: 6px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: $white;
+  }
+
+  &__forgot-subtitle {
+    margin-bottom: 16px;
+    font-size: 0.86rem;
+    line-height: 1.45;
+    color: $text-secondary;
+  }
+
+  &__forgot-back {
+    display: block;
+    margin: 16px auto 0;
+  }
+
+  &__success {
+    margin: 8px 0 14px;
+    padding: 12px 14px;
+    border: 1px solid rgba(110, 231, 183, 0.35);
+    border-radius: 8px;
+    background: rgba(110, 231, 183, 0.1);
+    color: #a7f3d0;
+    font-size: 0.86rem;
+    line-height: 1.45;
   }
 
   &__turnstile {

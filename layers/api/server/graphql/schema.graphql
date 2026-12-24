@@ -110,6 +110,11 @@ type Mutation {
   "Revoga a sessão atual e apaga os cookies. Sempre retorna true."
   logout: Boolean!
 
+  "Envia link de redefinição de senha por e-mail (sempre retorna true para evitar enumeração)."
+  requestPasswordReset(input: RequestPasswordResetInput!): Boolean!
+  "Redefine a senha usando token de uso único enviado por e-mail e invalida sessões antigas."
+  resetPassword(input: ResetPasswordInput!): Boolean!
+
   "Altera a preferência global de idioma do usuário autenticado."
   updateMyLocale(locale: Locale!): User!
 
@@ -466,6 +471,18 @@ input RegisterInput {
   form_elapsed_ms: Int
   "Token do Cloudflare Turnstile (obrigatório quando TURNSTILE_SECRET_KEY está configurado)."
   turnstile_token: String
+}
+
+input RequestPasswordResetInput {
+  email: String!
+  "Token do Cloudflare Turnstile (obrigatório quando TURNSTILE_SECRET_KEY está configurado)."
+  turnstile_token: String
+}
+
+input ResetPasswordInput {
+  token: String!
+  password: String!
+  password_confirmation: String!
 }
 
 input GeneralMovieInput {

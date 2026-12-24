@@ -9,6 +9,7 @@ import { enforceRateLimit, hashIdentifier } from '../../lib/ratelimit.ts'
 import { verifyTurnstileToken } from '../../lib/turnstile.ts'
 import { normalizeUsername, registerNameIssue, registerUsernameIssue } from '../../lib/username.ts'
 import { login, revokeSession, rotateRefresh } from '../../services/auth.service.ts'
+import { requestPasswordReset, resetPassword } from '../../services/password-reset.service.ts'
 import { createUser, findUserByUsername } from '../../services/user.service.ts'
 import { AppError, badInput, MESSAGES, unauthenticated } from '../errors.ts'
 import type { Resolvers } from '../generated/resolvers-types.ts'
@@ -36,6 +37,17 @@ const registerSchema = z.object({
   email: z.string().trim().toLowerCase().pipe(z.email('E-mail inválido.').max(255, 'E-mail longo demais.')),
   password: z.string(),
   password_confirmation: z.string().nullish(),
+})
+
+const requestPasswordResetSchema = z.object({
+  email: z.string().trim().toLowerCase().pipe(z.email('E-mail inválido.').max(255, 'E-mail longo demais.')),
+  turnstile_token: z.string().nullish(),
+})
+
+const resetPasswordSchema = z.object({
+  token: z.string().trim().min(1, MESSAGES.invalidResetToken).max(256, MESSAGES.invalidResetToken),
+  password: z.string(),
+  password_confirmation: z.string(),
 })
 
 export const authResolvers: Resolvers = {
@@ -121,6 +133,33 @@ export const authResolvers: Resolvers = {
       clearAuthCookies(ctx.event)
       ctx.viewer = null
       return true
+    },
+
+    async requestPasswordReset(_parent, { input }, ctx) {
+      const data = parseInput(requestPasswordResetSchema, input)
+      const turnstileSecret = getEnv().TURNSTILE_SECRET_KEY
+      if (turnstileSecret) {
+        const verified = await verifyTurnstileToken({
+          secret: turnstileSecret,
+          token: data.turnstile_token ?? '',
+          ip: ctx.ip,
+        })
+        if (!verified) {
+          getLogger().warn('password_reset_turnstile_failed', { ipHash: await hashIdentifier(ctx.ip) })
+          throw badInput(MESSAGES.turnstileFailed)
+        }
+      }
+      return requestPasswordReset({ email: data.email, ip: ctx.ip, locale: ctx.locale })
+    },
+
+    async resetPassword(_parent, { input }, ctx) {
+      const data = parseInput(resetPasswordSchema, input)
+      return resetPassword({
+        token: data.token,
+        password: data.password,
+        passwordConfirmation: data.password_confirmation,
+        ip: ctx.ip,
+      })
     },
   },
 }

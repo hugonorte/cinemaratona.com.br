@@ -61,7 +61,20 @@ describe('ratelimit (otimização de comandos no Upstash)', () => {
     },
   )
 
-  it.each(['loginEmailIp', 'loginEmail', 'loginIp', 'oauthIp', 'createUserIp', 'checkUsernameIp', 'refreshIp', 'writeUser'] as const)(
+  it.each([
+    'loginEmailIp',
+    'loginEmail',
+    'loginIp',
+    'oauthIp',
+    'createUserIp',
+    'checkUsernameIp',
+    'passwordResetIp',
+    'passwordResetEmailIp',
+    'passwordResetEmail',
+    'passwordResetConfirmIp',
+    'refreshIp',
+    'writeUser',
+  ] as const)(
     'mantém slidingWindow no limite sensível %s',
     async (name) => {
       await enforceRateLimit(name, '1.2.3.4')

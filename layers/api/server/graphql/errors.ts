@@ -45,6 +45,7 @@ export const MESSAGES = {
   usernameInvalidUnderscore: 'O nome de usuário não pode terminar com "_" nem conter "__".',
   usernameReserved: 'Este nome de usuário é reservado. Escolha outro nome.',
   passwordMismatch: 'As senhas informadas não conferem.',
+  invalidResetToken: 'Este link de redefinição é inválido ou expirou. Solicite um novo.',
   turnstileFailed: 'Confirme a verificação de segurança e tente novamente.',
   registerRejected: 'Não foi possível concluir o cadastro. Tente novamente.',
   userNotFound: 'Usuário não encontrado.',
