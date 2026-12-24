@@ -95,9 +95,9 @@ describe('amigos (quem o usuário segue)', () => {
   let bia: Session
   let caio: Session
   beforeAll(async () => {
-    ana = await loggedInClient({ name: 'Ana Lista' })
-    bia = await loggedInClient({ name: 'Bia Lista' })
-    caio = await loggedInClient({ name: 'Caio Lista' })
+    ana = await loggedInClient({ name: 'Ana Lista', username: 'ana_lista' })
+    bia = await loggedInClient({ name: 'Bia Lista', username: 'bia_lista' })
+    caio = await loggedInClient({ name: 'Caio Lista', username: 'caio_lista' })
     await ana.client.gql(M.follow, { u: caio.user.id })
     await ana.client.gql(M.follow, { u: bia.user.id })
     await bia.client.gql(M.follow, { u: caio.user.id })
@@ -109,15 +109,15 @@ describe('amigos (quem o usuário segue)', () => {
       total: 2,
       has_more: false,
       items: [
-        { name: 'Bia Lista', username: 'bia-lista', email: null, followed_by_viewer: false },
-        { name: 'Caio Lista', username: 'caio-lista', email: null, followed_by_viewer: false },
+        { name: 'Bia Lista', username: 'bia_lista', email: null, followed_by_viewer: false },
+        { name: 'Caio Lista', username: 'caio_lista', email: null, followed_by_viewer: false },
       ],
     })
   })
 
   it('followed_by_viewer de cada item é de quem pergunta', async () => {
     const res = (await bia.client.gql(FOLLOWING, { u: ana.user.id })).body.data.followingByUser
-    expect(res.items.map((u: any) => [u.username, u.followed_by_viewer])).toEqual([['bia-lista', false], ['caio-lista', true]])
+    expect(res.items.map((u: any) => [u.username, u.followed_by_viewer])).toEqual([['bia_lista', false], ['caio_lista', true]])
   })
 
   it('pagina e responde NOT_FOUND para usuário inexistente', async () => {
@@ -133,11 +133,10 @@ describe('busca de usuários', () => {
   let eu: Session
 
   beforeAll(async () => {
-    eu = await loggedInClient({ name: 'Usuária Buscadora' })
-    await loggedInClient({ name: 'Joana Bússola' })
-    await loggedInClient({ name: 'João Bussola' })
-    const alvo = await loggedInClient({ name: 'Outro Nome' })
-    await (await testDb()).query("UPDATE users SET username = 'bussola' WHERE id = ?", [alvo.user.id])
+    eu = await loggedInClient({ name: 'Usuária Buscadora', username: 'usuaria_buscadora' })
+    await loggedInClient({ name: 'Joana Bússola', username: 'joana_bussola' })
+    await loggedInClient({ name: 'João Bussola', username: 'joao_bussola' })
+    const alvo = await loggedInClient({ name: 'Outro Nome', username: 'bussola' })
     await eu.client.gql(M.follow, { u: alvo.user.id })
   })
 
@@ -150,8 +149,8 @@ describe('busca de usuários', () => {
     expect(res.total).toBe(3)
     expect(res.items.map((u: any) => [u.username, u.followed_by_viewer, u.email])).toEqual([
       ['bussola', true, null],
-      ['joana-bussola', false, null],
-      ['joao-bussola', false, null],
+      ['joana_bussola', false, null],
+      ['joao_bussola', false, null],
     ])
     const self = (await eu.client.gql(SEARCH, { q: 'buscadora' })).body.data.searchUsers
     expect(self).toEqual({ total: 0, has_more: false, items: [] })
