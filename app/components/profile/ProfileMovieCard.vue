@@ -27,26 +27,26 @@ const meta = computed(() => [releaseYear(props.movie.release_date), genreNames(p
       {{ position }}
     </span>
 
-    <NuxtLink
-      :to="moviePath(movie.id)"
-      class="profile-movie-card__poster"
-      :aria-label="t('profile.openMovie', { title: movie.title })"
-    >
-      <MoviePoster :path="movie.poster_path" :title="movie.title" size="w185" />
-    </NuxtLink>
+    <div class="profile-movie-card__poster">
+      <NuxtLink
+        :to="moviePath(movie.id)"
+        class="profile-movie-card__poster-link"
+        :aria-label="t('profile.openMovie', { title: movie.title })"
+      >
+        <MoviePoster :path="movie.poster_path" :title="movie.title" size="w185" />
+      </NuxtLink>
+      <span v-if="rating != null" class="profile-movie-card__rating" :aria-label="t('profile.ratingLabel', { n: rating })">
+        <BaseIcon name="star" filled :size="11" />
+        {{ rating }}<small>/10</small>
+      </span>
+    </div>
 
     <div class="profile-movie-card__body">
-      <div class="profile-movie-card__head">
-        <h3 class="profile-movie-card__title">
-          <NuxtLink :to="moviePath(movie.id)" class="profile-movie-card__title-button">
-            {{ movie.title }}
-          </NuxtLink>
-        </h3>
-        <span v-if="rating != null" class="profile-movie-card__rating" :aria-label="t('profile.ratingLabel', { n: rating })">
-          <BaseIcon name="star" filled :size="14" />
-          {{ rating }}<small>/10</small>
-        </span>
-      </div>
+      <h3 class="profile-movie-card__title">
+        <NuxtLink :to="moviePath(movie.id)" class="profile-movie-card__title-button">
+          {{ movie.title }}
+        </NuxtLink>
+      </h3>
       <p v-if="meta" class="profile-movie-card__meta">
         {{ meta }}
         <template v-if="date">
@@ -106,7 +106,7 @@ const meta = computed(() => [releaseYear(props.movie.release_date), genreNames(p
   }
 
   &__poster {
-    display: block;
+    position: relative;
     flex-shrink: 0;
     width: 64px;
     aspect-ratio: 2 / 3;
@@ -119,16 +119,15 @@ const meta = computed(() => [releaseYear(props.movie.release_date), genreNames(p
     }
   }
 
+  &__poster-link {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
   &__body {
     flex: 1 1 0;
     min-width: 0;
-  }
-
-  &__head {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 12px;
   }
 
   &__title {
@@ -150,21 +149,35 @@ const meta = computed(() => [releaseYear(props.movie.release_date), genreNames(p
   }
 
   &__rating {
+    @include glass;
+
+    position: absolute;
+    right: 4px;
+    bottom: 4px;
+    z-index: 1;
     display: inline-flex;
-    flex-shrink: 0;
     align-items: center;
-    gap: 4px;
-    padding: 3px 9px;
+    gap: 2px;
+    padding: 2px 5px;
     border: 1px solid rgba(255, 204, 0, 0.35);
-    border-radius: $radius-pill;
-    background: $gold-soft;
+    border-radius: $radius-sm;
     color: $gold;
-    font-size: 0.85rem;
+    font-size: 0.72rem;
     font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    pointer-events: none;
+
+    @include mq(sm) {
+      right: 5px;
+      bottom: 5px;
+      padding: 2px 6px;
+      font-size: 0.75rem;
+    }
 
     small {
-      color: $text-muted;
-      font-size: 0.72rem;
+      color: $text-secondary;
+      font-size: 0.62rem;
       font-weight: 500;
     }
   }
