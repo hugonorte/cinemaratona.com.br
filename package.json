@@ -63,9 +63,12 @@
       "@parcel/watcher"
     ],
     "overrides": {
-      "node-forge": "^1.4.5",
+      "node-forge": "^1.5.0",
       "ws@^8.0.0": "^8.23.2",
-      "undici@^8.0.0": "^8.14.1"
+      "undici@^8.0.0": "^8.14.1",
+      "glob": "^15.0.14",
+      "tar": "^8.2.2",
+      "minimatch": "^11.0.25"
     }
   }
 }
